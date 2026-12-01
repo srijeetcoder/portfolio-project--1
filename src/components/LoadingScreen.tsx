@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { animate, m as motion, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
-import { bootRuntime, completeBootTask, releasePortfolio, settleBootFallbacks, useBootProgress } from '../lib/bootRuntime';
+import { bootRuntime, completeBootTask, releasePortfolio, settleBootFallbacks, startShutterReveal, useBootProgress } from '../lib/bootRuntime';
 import { mediaUrl, portfolio, projects } from '../data/content';
 import editorLogo from '../../reference/images/editor-logo.svg';
 import type { mountLoadingMarble } from '../lib/loadingMarble';
@@ -69,7 +69,7 @@ export function LoadingScreen() {
   useEffect(() => {
     if (!visible || progress !== 100 || preview) return;
     const remaining = Math.max(0, (reduced ? 2000 : 2500) - (performance.now() - started.current));
-    const timer = setTimeout(() => { releasePortfolio(); setExiting(true); }, remaining);
+    const timer = setTimeout(() => { releasePortfolio(); startShutterReveal(); setExiting(true); }, remaining);
     return () => clearTimeout(timer);
   }, [progress, visible, reduced, preview]);
 

@@ -684,3 +684,35 @@ img, video { max-width: 100%; }
     transition-duration: .01ms !important; scroll-behavior: auto !important;
   }
 }
+
+/* Shutter Reveal Animation */
+.shutter-reveal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.shutter-reveal.shutter--rising {
+  opacity: 1;
+  animation: shutter-rise 1s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+@keyframes shutter-rise {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100vh);
+  }
+}
+
+.shutter-reveal.shutter--reduced {
+  animation: none;
+  opacity: 0;
+}

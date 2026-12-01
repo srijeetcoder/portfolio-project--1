@@ -47,10 +47,10 @@ vec3 stone(vec3 p, vec3 n, vec3 rd) {
   vec3 q = turn(u_time * .63 + .38) * p;
   float warp = fbm(q * vec3(2.6, 2.1, 2.4));
   float line = abs(sin(q.x * 3.4 + q.y * 1.6 + q.z * .85 + warp * 4.2));
-  float vein = pow(1. - smoothstep(.005, .095, line), 2.2);
+  float vein = pow(1. - smoothstep(.008, .12, line), 2.0) * 1.8;
   float cloud = fbm(q * 6.4 + 1.3);
   vec3 base = mix(vec3(.004,.005,.006), vec3(.018,.020,.023), cloud);
-  base = mix(base, vec3(.24,.25,.265), vein * .64);
+  base = mix(base, vec3(0., 0., 0.), vein * 1.2);
   vec3 light = normalize(vec3(-.6, 1.1, 1.8));
   float diffuse = .25 + .75 * max(dot(n, light), 0.);
   float facing = max(dot(n, -rd), 0.);
@@ -58,8 +58,8 @@ vec3 stone(vec3 p, vec3 n, vec3 rd) {
   vec3 reflected = studio(reflect(rd, n));
   float fine = noise(q * 72.);
   vec3 halfLight = normalize(light - rd);
-  float gloss = pow(max(dot(n, halfLight), 0.), 120. + fine * 65.);
-  vec3 color = base * diffuse * 2.1 + reflected * fresnel + gloss * vec3(.35);
+  float gloss = pow(max(dot(n, halfLight), 0.), 200. + fine * 80.); // sharper, sharper highlights
+  vec3 color = base * diffuse * 2.1 + reflected * fresnel + gloss * vec3(.5); // brighter gloss
   color *= .92 + .08 * facing;
   return color;
 }
@@ -90,6 +90,7 @@ void main() {
     vec3 hit = ro + rd * t;
     vec3 shaded = stone(hit, normalize(hit), rd);
     color = mix(background, shaded, smoothstep(0., .014, discriminant));
+    color = color * vec3(1.8, 0.35, 0.35); // stronger red tint for sphere only, matches landing page accent rgb(239 68 68)
   }
   color = pow(max(color, vec3(0.)), vec3(1. / 2.2));
   color += (hash(vec3(gl_FragCoord.xy, 7.)) - .5) / 300.;
