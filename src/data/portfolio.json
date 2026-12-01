@@ -22,8 +22,8 @@
     "biography": "Add an introduction about yourself, your editing background and the stories you enjoy creating. Describe your approach to pacing, colour, sound and the details behind every edit.",
     "approach": "Describe your creative approach and what makes a good edit feel right to you.",
     "background": "Add your professional background, experience, and the kinds of collaborators you work with.",
-    "photograph": "",
-    "isPlaceholder": true
+    "photograph": "/about/portrait.webp",
+    "isPlaceholder": false
   },
   "services": [
     {

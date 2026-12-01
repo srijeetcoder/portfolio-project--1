@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { animate, m as motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { portfolio, mediaUrl } from '../data/content';
 import editorLogo from '../../reference/images/editor-logo.svg';
-
-const links = [
-  { label: 'Work', href: '#work' },
-  { label: 'About', href: '#about' },
-  { label: 'Services', href: '#services' },
-  { label: 'Contact', href: '#contact' },
-];
 
 export function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -95,11 +88,6 @@ export function Navigation() {
             <img src={portfolio.identity.logo ? mediaUrl(portfolio.identity.logo) : editorLogo} alt={portfolio.identity.name} width={110} height={50} />
           </a>
           <nav className="topbar__nav desktop-nav" aria-label="Primary navigation">
-            {links.map(link => (
-              <a key={link.href} className={'f-u' + (link.label === 'Contact' ? ' nav-contact' : '')} href={link.href}>
-                <span className="f-nav__in">{link.label}</span>
-              </a>
-            ))}
           </nav>
           <button
             className="mobile-menu-toggle"
@@ -127,18 +115,6 @@ export function Navigation() {
             </button>
           </div>
           <nav aria-label="Mobile navigation">
-            {links.map((link, index) => (
-              <motion.a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-              >
-                {link.label}<ArrowUpRight size={34} strokeWidth={1.2} aria-hidden="true" />
-              </motion.a>
-            ))}
           </nav>
           <p className="mobile-menu-footer">{portfolio.identity.role}</p>
         </dialog>
