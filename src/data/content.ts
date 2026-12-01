@@ -19,11 +19,11 @@ export function durationLabel(duration: number | null) {
 function enrichProject(item: MediaLibrary['projects'][number]): Project {
   const details = portfolio.projects[item.file] ?? {};
   const accentMap: Record<string, Project['accent']> = {
-    'papon portfolio/FIRST.mp4': 'white',
-    'papon portfolio/SECOND.mp4': 'blue',
-    'papon portfolio/THIRD.mp4': 'red',
-    'papon portfolio/FOURTH.mp4': 'amber',
-    'papon portfolio/FIFTH.mp4': 'green',
+    'papon-portfolio/FIRST.mp4': 'white',
+    'papon-portfolio/SECOND.mp4': 'blue',
+    'papon-portfolio/THIRD.mp4': 'red',
+    'papon-portfolio/FOURTH.mp4': 'amber',
+    'papon-portfolio/FIFTH.mp4': 'green',
   };
   return {
     ...item,
