@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { m as motion, useInView, useReducedMotion } from 'motion/react';
 import { easeOutQuart, revealTiming } from '../lib/motionSettings';
 
@@ -42,10 +42,19 @@ function measureLines(element: HTMLElement, text: string) {
 }
 
 export function LineReveal({ children, className = '', delay = 0 }: {
-  children: string;
+  children: React.ReactNode;
   className?: string;
   delay?: number;
 }) {
+  // If children is not a string, render it directly without line-by-line animation
+  if (typeof children !== 'string') {
+    return (
+      <div className={`line-reveal ${className}`} data-line-reveal>
+        {children}
+      </div>
+    );
+  }
+
   const ref = useRef<HTMLParagraphElement>(null);
   const reduced = useReducedMotion();
   const nearby = useInView(ref, { once: true, margin: '500px 0px' });

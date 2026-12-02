@@ -10,3 +10,6 @@ dist/
 /videos/**
 !/videos/**/
 !/videos/**/.gitkeep
+
+.vercel
+.env*.local

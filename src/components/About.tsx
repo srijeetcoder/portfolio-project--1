@@ -29,7 +29,16 @@ export function About() {
           {portfolio.about.isPlaceholder && <p className="placeholder-note">Biography placeholder</p>}
         </div>
         <div className="f-about__body">
-          <LineReveal>{portfolio.about.approach}</LineReveal>
+          <LineReveal>
+            <ul className="approach-list">
+              {portfolio.about.approach.map((item, i) => (
+                <li key={item.title}>
+                  <strong className="approach-title">{item.title}</strong>
+                  <p className="approach-desc">{item.description}</p>
+                </li>
+              ))}
+            </ul>
+          </LineReveal>
           <LineReveal delay={0.08}>{portfolio.about.background}</LineReveal>
         </div>
         <Reveal className="software-section">

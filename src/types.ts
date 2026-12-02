@@ -51,7 +51,7 @@ export interface PortfolioConfig {
   about: {
     headline: string;
     biography: string;
-    approach: string;
+    approach: { title: string; description: string }[];
     background: string;
     photograph: string;
     isPlaceholder: boolean;

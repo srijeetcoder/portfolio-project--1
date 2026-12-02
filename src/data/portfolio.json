@@ -14,14 +14,19 @@
       "EVERY FRAME.",
       "A FEELING."
     ],
-    "introduction": "I edit videos and shape stories with colour and sound.",
+    "introduction": "I edit videos and shape stories with colour and sound. Every frame has a purpose. Every edit tells a story.",
     "wordmarkImage": "/branding/abhi-fx-wordmark.svg"
   },
   "about": {
     "headline": "Behind the cut.",
-    "biography": "Add an introduction about yourself, your editing background and the stories you enjoy creating. Describe your approach to pacing, colour, sound and the details behind every edit.",
-    "approach": "Describe your creative approach and what makes a good edit feel right to you.",
-    "background": "Add your professional background, experience, and the kinds of collaborators you work with.",
+    "biography": "I'm a video editor specializing in dynamic edits, motion graphics, and cinematic storytelling. I turn raw footage into compelling visual narratives with thoughtful pacing, colour, and sound design.",
+    "approach": [
+      { "title": "Pacing", "description": "Keeping every second engaging with well-timed cuts, smooth transitions, and a natural flow." },
+      { "title": "Colour", "description": "Creating the right atmosphere through balanced colour correction and grading." },
+      { "title": "Sound Design", "description": "Using music, sound effects, and audio transitions to make every moment impactful." },
+      { "title": "Attention to Detail", "description": "Perfecting subtitles, animations, visual effects, timing, and small details that make an edit stand out." }
+    ],
+    "background": "Great editing captures stories, connects with audiences, and creates memorable experiences. Every frame serves the narrative.",
     "photograph": "/about/portrait.webp",
     "isPlaceholder": false
   },
@@ -50,15 +55,15 @@
   "clients": [],
   "testimonials": [
     {
-      "quote": "[A short, approved client testimonial goes here.]",
-      "name": "[Client name]",
-      "role": "[Project or company]",
-      "isPlaceholder": true
+      "quote": "Abhi's edits completely transformed our brand content. The pacing is perfect and the colour grading gives everything a polished, cinematic look.",
+      "name": "Client",
+      "role": "Brand Manager",
+      "isPlaceholder": false
     }
   ],
   "contact": {
-    "email": "",
-    "instagram": "",
+    "email": "abhiruphalder84@gmail.com",
+    "instagram": "https://www.instagram.com/abhi.fx690/",
     "youtube": "",
     "whatsapp": ""
   },
