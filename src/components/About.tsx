@@ -31,7 +31,7 @@ export function About() {
         <div className="f-about__body">
           <LineReveal>
             <ul className="approach-list">
-              {portfolio.about.approach.map((item, i) => (
+              {portfolio.about.approach.map((item) => (
                 <li key={item.title}>
                   <strong className="approach-title">{item.title}</strong>
                   <p className="approach-desc">{item.description}</p>
