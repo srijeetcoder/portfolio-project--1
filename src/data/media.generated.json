@@ -7,7 +7,7 @@
       "filename": "FIRST.mp4",
       "sources": [
         {
-          "src": "/videos/FIRST.mp4",
+          "src": "/videos/papon-portfolio/FIRST.mp4",
           "type": "video/mp4"
         }
       ],
@@ -41,7 +41,7 @@
       "filename": "SECOND.mp4",
       "sources": [
         {
-          "src": "/videos/SECOND.mp4",
+          "src": "/videos/papon-portfolio/SECOND.mp4",
           "type": "video/mp4"
         }
       ],
@@ -79,7 +79,7 @@
       "filename": "THIRD.mp4",
       "sources": [
         {
-          "src": "/videos/THIRD.mp4",
+          "src": "/videos/papon-portfolio/THIRD.mp4",
           "type": "video/mp4"
         }
       ],
@@ -113,7 +113,7 @@
       "filename": "FOURTH.mp4",
       "sources": [
         {
-          "src": "/videos/FOURTH.mp4",
+          "src": "/videos/papon-portfolio/FOURTH.mp4",
           "type": "video/mp4"
         }
       ],
@@ -151,7 +151,7 @@
       "filename": "FIFTH.mp4",
       "sources": [
         {
-          "src": "/videos/FIFTH.mp4",
+          "src": "/videos/papon-portfolio/FIFTH.mp4",
           "type": "video/mp4"
         }
       ],
