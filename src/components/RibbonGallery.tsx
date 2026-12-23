@@ -26,11 +26,7 @@ export function RibbonGallery({ section, signature }: { section: RefObject<HTMLE
   }, [ready, section]);
   useEffect(() => subscribeScrollFrame((time, delta) => renderer.current?.frame(time, delta)), []);
   useEffect(() => {
-    // Low-end devices get the static native gallery (posters only):
-    // no WebGL canvas, no video textures at all.
-    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    const lowEnd = (navigator.hardwareConcurrency || 8) <= 2 || (nav.deviceMemory || 8) <= 4 || Boolean(nav.connection?.saveData);
-    if (reduced || lowEnd || !near || !section.current) return;
+    if (reduced || !near || !section.current) return;
     const parent = section.current;
     const canvas = document.createElement('canvas');
     canvas.className = 'ribbon-canvas';

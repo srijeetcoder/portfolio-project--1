@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
    - Ripples expand/fade, the surface wave amplitude bumps on impact then
      settles, bubbles rise with a wobble.
    Runs rAF only while pouring/settling; static frame when idle.
-   Low-end: fewer particles, DPR 1. Reduced motion: instant level, no pour. */
+   Full quality everywhere. Reduced motion: instant level, no pour. */
 
 type Drop = { x: number; y: number; vx: number; vy: number; r: number; a: number };
 type Splash = { x: number; y: number; vx: number; vy: number; r: number; life: number };
@@ -25,7 +25,7 @@ export function BriefBucket({ pct }: { pct: number }) {
     pouring: false, pourStart: 0, pourDuration: 0, agitation: 0,
     drops: [] as Drop[], splashes: [] as Splash[], ripples: [] as Ripple[], bubbles: [] as Bubble[],
     dropAcc: 0, splashAcc: 0, rippleAcc: 0, bubbleAcc: 0,
-    raf: 0, last: 0, w: 0, h: 0, lowEnd: false, reduced: false,
+    raf: 0, last: 0, w: 0, h: 0, reduced: false,
   });
   const prevPct = useRef(pct);
 
@@ -37,12 +37,10 @@ export function BriefBucket({ pct }: { pct: number }) {
     const ctx: CanvasRenderingContext2D = ctxOrNull;
     const s = state.current;
     s.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const nav = navigator as Navigator & { hardwareConcurrency?: number; connection?: { saveData?: boolean } };
-    s.lowEnd = window.innerWidth < 810 || (nav.hardwareConcurrency ?? 8) <= 4 || !!nav.connection?.saveData;
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = s.lowEnd ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       s.w = rect.width; s.h = rect.height;
       canvas.width = Math.round(rect.width * dpr);
       canvas.height = Math.round(rect.height * dpr);
@@ -143,7 +141,7 @@ export function BriefBucket({ pct }: { pct: number }) {
       if (flow > 0.03 && surfAtImpact > 14) {
         const topY = -6;
         const len = surfAtImpact - topY;
-        const segs = s.lowEnd ? 14 : 24;
+        const segs = 24;
         const left: [number, number][] = [];
         const right: [number, number][] = [];
         for (let i = 0; i <= segs; i++) {
@@ -189,7 +187,7 @@ export function BriefBucket({ pct }: { pct: number }) {
       const dt = dtMs / 1000;
       s.last = t;
       const flow = flowAt(t);
-      const factor = s.lowEnd ? 0.45 : 1;
+      const factor = 1;
       const ix = s.w * 0.6;
       const surf = surfaceY(ix, t);
 

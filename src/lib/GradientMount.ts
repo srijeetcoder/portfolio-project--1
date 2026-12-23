@@ -18,7 +18,7 @@ async function workerMount(parent: HTMLElement, fragment: string, values: Record
   }
   let visible = true, actualSpeed = speed, disposed = false;
   const dimensions = () => {
-    const box = parent.getBoundingClientRect(), targetRatio = Math.min(1.5, devicePixelRatio || 1);
+    const box = parent.getBoundingClientRect(), targetRatio = Math.max(2, devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
     const wantedWidth = Math.round(box.width) * targetRatio, wantedHeight = Math.round(box.height) * targetRatio;
     const scale = Math.min(1, Math.sqrt(maxPixels / Math.max(1, wantedWidth * wantedHeight)));
     const width = Math.max(1, Math.round(wantedWidth * scale)), height = Math.max(1, Math.round(wantedHeight * scale));
@@ -128,7 +128,7 @@ export async function createGradientMount(parent: HTMLElement, fragment: string,
     const boxKey = Math.round(box.width) + 'x' + Math.round(box.height);
     if (boxKey === lastBox && drawn) return; // no realloc churn on observer refires
     lastBox = boxKey;
-    const ratio = Math.min(1.5, devicePixelRatio || 1);
+    const ratio = Math.max(2, devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
     const wantedWidth = Math.round(box.width) * ratio, wantedHeight = Math.round(box.height) * ratio;
     const scale = Math.min(1, Math.sqrt(maxPixels / Math.max(1, wantedWidth * wantedHeight)));
     canvas.width = Math.max(1, Math.round(wantedWidth * scale)); canvas.height = Math.max(1, Math.round(wantedHeight * scale));

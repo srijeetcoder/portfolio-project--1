@@ -28,7 +28,7 @@ export async function mountReferenceBackdrop(element: HTMLElement, kind: 'hero' 
   const colors = params.colors.map(([r, g, b]) => [r / 255, g / 255, b / 255, 1]);
   // Gradient shaders are soft by design: ~1M pixels is plenty and
   // halves GPU memory vs the previous 1.6–2.6M caps.
-  const pixelCount = kind === 'hero' ? 1100000 : 800000;
+  const pixelCount = Number.POSITIVE_INFINITY;
   return createGradientMount(element, kind === 'hero' ? heroShader : grainGradientFragmentShader, {
     u_colorBack: [0, 0, 0, 0], u_colors: colors, u_colorsCount: params.colors.length,
     u_softness: 1, u_intensity: 0.08, u_noise: 0, u_shape: 1, u_fit: 1,

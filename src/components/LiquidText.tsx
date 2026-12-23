@@ -31,12 +31,7 @@ function useLiquidReveal(target: RefObject<HTMLElement | null>, words = false, d
 
   useEffect(() => {
     const root = target.current;
-    // Low-end guard: SVG blur-threshold filters are the priciest effect here.
-    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    const lowEnd = matchMedia('(max-width: 809.98px)').matches
-      || (navigator.hardwareConcurrency || 8) <= 4
-      || (nav.deviceMemory || 8) <= 4 || nav.connection?.saveData;
-    if (!root || reduced || !nearby || lowEnd) return;
+    if (!root || reduced || !nearby) return;
     const definitions = document.createElementNS(svgNamespace, 'svg');
     definitions.classList.add('fx-defs');
     definitions.setAttribute('width', '0');

@@ -57,7 +57,6 @@ export default function App() {
   const [layers, setLayers] = useState<Layer[]>(() => [{ id: 0, route }]);
   const [pending, setPending] = useState<Layer | null>(null);
   const [burnOrigin, setBurnOrigin] = useState({ x: 0, y: 0 });
-  const [lowEnd, setLowEnd] = useState(false);
   const clickRef = useRef({ x: 0, y: 0 });
   const routeRef = useRef(route);
   const pendingRef = useRef<Layer | null>(null);
@@ -88,11 +87,10 @@ export default function App() {
       void import('./pages/Pages');
       // Precompute burn contour frames for the nav items so a click
       // does no contour maths at all (see BurnTransition).
-      const lowEnd = matchMedia('(max-width: 809.98px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
       const origins = [...document.querySelectorAll('.desktop-nav a, .mobile-menu-toggle')]
         .map(el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })
         .filter(o => o.x > 0 && o.y > 0);
-      if (origins.length) warmBurnFrames(origins, lowEnd);
+      if (origins.length) warmBurnFrames(origins);
     });
     return () => { if (window.cancelIdleCallback) window.cancelIdleCallback(id as number); };
   }, []);
@@ -151,7 +149,6 @@ export default function App() {
         return;
       }
       // Burnt transition: new page grows as a gooey blob from the click.
-      setLowEnd(matchMedia('(max-width: 809.98px)').matches || (navigator.hardwareConcurrency || 8) <= 4);
       // Keyboard / back-button navigation has no pointer origin: grow
       // from the nav bar centre instead of the top-left corner.
       const o = clickRef.current;
@@ -244,7 +241,6 @@ export default function App() {
         <BurnTransition
           key={pending.id}
           origin={burnOrigin}
-          lowEnd={lowEnd}
           target={() => layerRefs.current.get(pending.id) ?? null}
           onDone={() => commit(pending)}
         />

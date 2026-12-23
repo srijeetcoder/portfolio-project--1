@@ -44,11 +44,8 @@ export interface RibbonRenderer { frame: (time: number, delta: number) => void; 
 export async function createRibbonRenderer(canvas: HTMLCanvasElement, section: HTMLElement, signal?: AbortSignal): Promise<RibbonRenderer> {
   await prewarmRibbon();
   if (signal?.aborted) throw new DOMException('Gallery setup cancelled', 'AbortError');
-  // No MSAA and no high-performance GPU request: the canvas is a
-  // full-viewport layer and antialiasing at DPR 2 was a major GPU
-  // memory consumer in the Aw Snap crash while scrolling Latest Work.
-  const gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false,
-    stencil: false, premultipliedAlpha: true });
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: false,
+    stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) throw new Error('WebGL 2 is unavailable.');
   const program = await compileProgram(gl, ribbonVertexShader, ribbonFragmentShader, signal);
   const uniforms = new Map<string, WebGLUniformLocation | null>();
@@ -79,8 +76,6 @@ export async function createRibbonRenderer(canvas: HTMLCanvasElement, section: H
   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
   const anisotropy = gl.getExtension('EXT_texture_filter_anisotropic');
   const textures = new Set<WebGLTexture>();
-  const navInfo = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-  const lowEndDevice = (navigator.hardwareConcurrency || 8) <= 4 || (navInfo.deviceMemory || 8) <= 4 || Boolean(navInfo.connection?.saveData);
   let width = innerWidth, height = innerHeight, halfWidth = 1, halfHeight = 1;
   let settings: RibbonSettings = ribbonDesktop;
   let dirty = true, disposed = false, contextLost = false, previouslyDrawn = false, velocity = 0, lastScroll = NaN, lastTime = 0, lastSectionTop = NaN;
@@ -99,7 +94,7 @@ export async function createRibbonRenderer(canvas: HTMLCanvasElement, section: H
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, source);
     if (!video) {
       gl!.generateMipmap(gl!.TEXTURE_2D);
-      if (anisotropy) gl!.texParameterf(gl!.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl!.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+      if (anisotropy) gl!.texParameterf(gl!.TEXTURE_2D, anisotropy.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl!.getParameter(anisotropy.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     }
     return result;
   }
@@ -190,11 +185,7 @@ export async function createRibbonRenderer(canvas: HTMLCanvasElement, section: H
           // UNPACK_FLIP_Y_WEBGL, so its orientation must be explicit.
           if (typeof createImageBitmap === 'function') {
             try {
-              // Cap poster textures at 1024px (768 low-end): full-size
-              // posters + mipmaps for every card pinned GPU memory
-              // for the whole session.
-              const cap = lowEndDevice ? 768 : 1024;
-              const scale = Math.min(1, cap / Math.max(image.naturalWidth, image.naturalHeight));
+              const scale = 1;
               bitmap = await createImageBitmap(image, { imageOrientation: 'flipY', premultiplyAlpha: 'none',
                 resizeWidth: Math.max(1, Math.round(image.naturalWidth * scale)),
                 resizeHeight: Math.max(1, Math.round(image.naturalHeight * scale)) });
@@ -226,10 +217,7 @@ export async function createRibbonRenderer(canvas: HTMLCanvasElement, section: H
     width = innerWidth; height = innerHeight;
     settings = width <= 809.98 ? ribbonPhone : ribbonDesktop;
     section.classList.toggle('ribbon-mobile', settings.captionPinned);
-    // Cap the drawing buffer: DPR 1.25 desktop / 1 low-end, and
-    // never more than ~2.2M pixels for this full-viewport canvas.
-    const dprCap = lowEndDevice || width <= 809.98 ? 1 : 1.25;
-    const dpr = Math.min(dprCap, devicePixelRatio || 1, Math.sqrt(2200000 / Math.max(1, width * height)));
+    const dpr = Math.min(2, devicePixelRatio || 1);
     const pixelWidth = Math.round(width * dpr), pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth) canvas.width = pixelWidth;
     if (canvas.height !== pixelHeight) canvas.height = pixelHeight;
@@ -290,9 +278,7 @@ export async function createRibbonRenderer(canvas: HTMLCanvasElement, section: H
       }
       dirty = true;
     }
-    // Upload at most ~30fps: a full-frame texImage2D every rAF for a
-    // hover preview is pure GPU bandwidth/memory churn.
-    if (ready && (!ready.requestVideoFrameCallback || card.videoDirty) && time - card.videoUploadedAt >= 33) {
+    if (ready && (!ready.requestVideoFrameCallback || card.videoDirty)) {
       card.videoUploadedAt = time;
       if (!card.videoTexture) card.videoTexture = texture(ready, true);
       else { gl!.bindTexture(gl!.TEXTURE_2D, card.videoTexture); gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, ready); }

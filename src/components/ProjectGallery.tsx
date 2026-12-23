@@ -33,8 +33,7 @@ function ProjectCard({ project, activePreview, onPreview, onPlay }: {
   }
 
   function beginPreview(event: PointerEvent<HTMLButtonElement>) {
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (event.pointerType !== 'mouse' || reducedMotion || connection?.saveData || project.sources.length === 0) return;
+    if (event.pointerType !== 'mouse' || reducedMotion || project.sources.length === 0) return;
     hoverTimer.current = setTimeout(() => onPreview(project.id), 350);
   }
 

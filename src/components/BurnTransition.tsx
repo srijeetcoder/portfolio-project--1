@@ -183,8 +183,8 @@ function frameAt(field: Field, step: number): string {
 }
 
 /** Precompute burn frames for the nav origins during idle time. */
-export function warmBurnFrames(origins: { x: number; y: number }[], lowEnd: boolean) {
-  const w = innerWidth, h = innerHeight, cell = lowEnd ? 30 : 22;
+export function warmBurnFrames(origins: { x: number; y: number }[]) {
+  const w = innerWidth, h = innerHeight, cell = 12;
   const idle = window.requestIdleCallback ?? ((cb: (d: IdleDeadline) => void) => window.setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 8 } as IdleDeadline), 120));
   // Wait out the opening loader/reveal first: pre-warming must never
   // compete with the counter or the hero entrance. A click before the
@@ -211,8 +211,8 @@ export function warmBurnFrames(origins: { x: number; y: number }[], lowEnd: bool
   }, 3600);
 }
 
-export function BurnTransition({ origin, lowEnd, target, onDone }: {
-  origin: { x: number; y: number }; lowEnd: boolean;
+export function BurnTransition({ origin, target, onDone }: {
+  origin: { x: number; y: number };
   target: () => HTMLElement | null; onDone: () => void;
 }) {
   const blackRef = useRef<SVGPathElement>(null);
@@ -229,7 +229,7 @@ export function BurnTransition({ origin, lowEnd, target, onDone }: {
   useEffect(() => {
     const wrap = targetRef.current();
     if (!wrap) { doneRef.current(); return; }
-    const w = innerWidth, h = innerHeight, cell = lowEnd ? 30 : 22;
+    const w = innerWidth, h = innerHeight, cell = 12;
     const key = cacheKey(w, h, cell, origin.x, origin.y);
     let frames = frameCache.get(key);
     if (!frames) { frames = new Array(STEPS + 1); cacheSet(key, frames); }
@@ -248,7 +248,7 @@ export function BurnTransition({ origin, lowEnd, target, onDone }: {
     // committed page's autoplay videos after the commit.
     const pauseVideos = () => document.querySelectorAll('video').forEach(v => { if (!v.paused) v.pause(); });
     pauseVideos();
-    const duration = lowEnd ? 850 : 1100;
+    const duration = 1100;
     let raf = 0, lastStep = -1, lastOpacity = -1;
     // Frame-stepped progress: advance at most 40ms of animation per
     // presented frame. If frame production stalls (busy GPU, first

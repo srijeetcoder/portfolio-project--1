@@ -105,7 +105,7 @@ export async function mountLoadingMarble(host: HTMLElement, reduced: boolean, si
   const canvas = document.createElement('canvas');
   canvas.className = 'loading-marble-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  const context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  const context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!context) throw new Error('Marble renderer unavailable');
   const gl: WebGL2RenderingContext = context;
   const program = await compileProgram(gl, vertex, fragment, signal);
@@ -120,8 +120,8 @@ export async function mountLoadingMarble(host: HTMLElement, reduced: boolean, si
   const started = performance.now();
   host.append(canvas);
   const resize = () => {
-    const bounds = host.getBoundingClientRect(), ratio = Math.min(1.25, devicePixelRatio || 1);
-    const factor = Math.min(ratio, Math.sqrt(700000 / Math.max(1, bounds.width * bounds.height)));
+    const bounds = host.getBoundingClientRect(), ratio = Math.min(2, devicePixelRatio || 1);
+    const factor = ratio;
     canvas.width = Math.max(1, Math.round(bounds.width * factor)); canvas.height = Math.max(1, Math.round(bounds.height * factor));
     gl.viewport(0, 0, canvas.width, canvas.height);
     render(performance.now());

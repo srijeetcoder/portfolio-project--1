@@ -35,10 +35,7 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (!ready) return;
-    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
-    const lowEnd = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4
-      || (nav.deviceMemory || 8) <= 4 || nav.connection?.saveData;
-    const lenis = reduced || lowEnd ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 1.1, touchMultiplier: 1.4,
+    const lenis = reduced ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 1.1, touchMultiplier: 1.4,
       smoothWheel: true, syncTouch: false, anchors: true, autoRaf: false });
     controller.current = lenis;
     scrollRuntime.smooth = Boolean(lenis);
