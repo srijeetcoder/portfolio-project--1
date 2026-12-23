@@ -101,6 +101,7 @@ export function LoadingScreen() {
     <motion.div className="loading-screen" data-loader-active="true" initial={{ opacity: 1 }} animate={{ opacity: exiting ? 0 : 1 }}
       transition={{ duration: reduced ? 0.25 : 0.5, ease: [0.65, 0, 0.35, 1] }}
       onAnimationComplete={() => { if (exiting) setVisible(false); }}>
+      <div className="loading-grid" aria-hidden="true" />
       <div className="loading-visual" ref={visual} aria-hidden="true">
         <picture className="loading-marble-poster">
           <source media="(max-width: 809px)" srcSet={mediaUrl('/loading/marble-phone.webp')} />

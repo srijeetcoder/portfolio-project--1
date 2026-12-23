@@ -49,9 +49,10 @@ vec3 stone(vec3 p, vec3 n, vec3 rd) {
   float line = abs(sin(q.x * 3.4 + q.y * 1.6 + q.z * .85 + warp * 4.2));
   float vein = pow(1. - smoothstep(.008, .12, line), 2.0) * 1.8;
   float cloud = fbm(q * 6.4 + 1.3);
-  // Red marble sphere (user request): deep red stone, glowing veins.
-  vec3 base = mix(vec3(.10,.002,.004), vec3(.34,.012,.018), cloud);
-  base = mix(base, vec3(.85,.10,.05), vein * .55);
+  // Older red sphere (pre-BNW, caf865c): black stone, black veins,
+  // red tint applied to the shaded sphere only below.
+  vec3 base = mix(vec3(.004,.005,.006), vec3(.018,.020,.023), cloud);
+  base = mix(base, vec3(0., 0., 0.), vein * 1.2);
   vec3 light = normalize(vec3(-.6, 1.1, 1.8));
   float diffuse = .25 + .75 * max(dot(n, light), 0.);
   float facing = max(dot(n, -rd), 0.);
@@ -60,7 +61,7 @@ vec3 stone(vec3 p, vec3 n, vec3 rd) {
   float fine = noise(q * 72.);
   vec3 halfLight = normalize(light - rd);
   float gloss = pow(max(dot(n, halfLight), 0.), 200. + fine * 80.); // sharper, sharper highlights
-  vec3 color = base * diffuse * 1.9 + reflected * fresnel * vec3(1.,.38,.32) + gloss * vec3(.9,.55,.5);
+  vec3 color = base * diffuse * 2.1 + reflected * fresnel + gloss * vec3(.5); // brighter gloss
   color *= .92 + .08 * facing;
   return color;
 }
@@ -72,38 +73,39 @@ void main() {
   vec3 right = normalize(cross(forward, vec3(0.,1.,0.)));
   vec3 up = cross(right, forward);
   vec3 rd = normalize(forward * (2.55 * min(1., aspect)) + right * p.x + up * p.y);
-  float horizon = .5 + .5 * rd.y;
-  vec3 background = vec3(.48 + .12 * horizon);
+  // Transparent background: grey + 3D grid live in CSS behind canvas,
+  // so no square canvas bounds. Only sphere + soft floor shadow drawn.
+  float shadowAlpha = 0.;
   float floorTime = (-1.1 - ro.y) / rd.y;
   if (rd.y < -.001 && floorTime > 0.) {
     vec3 fp = ro + rd * floorTime;
-    float shadow = .36 * exp(-dot(fp.xz, fp.xz) * .85);
-    float contact = .2 * exp(-dot(fp.xz, fp.xz) * 5.5);
-    vec3 floorColor = vec3(.48) * (1. - shadow - contact);
-    background = mix(floorColor, background, 1. - exp(-floorTime * .028));
+    shadowAlpha = (.36 * exp(-dot(fp.xz, fp.xz) * .85) + .2 * exp(-dot(fp.xz, fp.xz) * 5.5))
+      * exp(-floorTime * .028);
   }
   vec3 oc = ro;
   float b = dot(oc, rd), c = dot(oc,oc) - 1.05 * 1.05;
   float discriminant = b * b - c;
-  vec3 color = background;
+  vec3 color = vec3(0.);
+  float alpha = shadowAlpha;
   if (discriminant > 0.) {
     float t = -b - sqrt(discriminant);
     vec3 hit = ro + rd * t;
     vec3 shaded = stone(hit, normalize(hit), rd);
-    color = mix(background, shaded, smoothstep(0., .014, discriminant));
-    // Red marble, matching the red poster so there is no colour flip
-    // when the canvas goes live.
+    shaded = shaded * vec3(1.8, 0.35, 0.35); // older red tint, sphere only
+    float cover = smoothstep(0., .014, discriminant);
+    color = shaded;
+    alpha = max(alpha, cover);
   }
   color = pow(max(color, vec3(0.)), vec3(1. / 2.2));
   color += (hash(vec3(gl_FragCoord.xy, 7.)) - .5) / 300.;
-  fragColor = vec4(color, 1.);
+  fragColor = vec4(color * alpha, alpha);
 }`;
 
 export async function mountLoadingMarble(host: HTMLElement, reduced: boolean, signal: AbortSignal) {
   const canvas = document.createElement('canvas');
   canvas.className = 'loading-marble-canvas';
   canvas.setAttribute('aria-hidden', 'true');
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  const context = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!context) throw new Error('Marble renderer unavailable');
   const gl: WebGL2RenderingContext = context;
   const program = await compileProgram(gl, vertex, fragment, signal);

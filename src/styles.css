@@ -1537,21 +1537,6 @@ html.is-burning-top .route-layer:not(.burn-page) main > :nth-child(n+2) {
 .form-error a, .form-success p { overflow-wrap: anywhere; }
 
 /* ---- Live fixes 2026-12-23 evening ---- */
-/* 1) Home About lede was congested: huge type filling the screen.
-   Smaller, airier, capped width; photo circle in proportion. */
-.f-about .f-lede {
-  font-size: clamp(1.9rem, 3.35vw, 3.55rem);
-  line-height: 1.18;
-  letter-spacing: -.028em;
-  max-width: 1120px;
-}
-.f-about .f-face { width: .92em; height: .92em; margin: -.06em .04em -.06em .12em; vertical-align: -.08em; }
-.f-about .f-about__body { margin-top: 8vh; }
-.f-about.scene-stage, .about-story { padding-top: 13vh; padding-bottom: 11vh; }
-@media (max-width: 809.98px) {
-  .f-about .f-lede { font-size: clamp(1.55rem, 6.8vw, 2.15rem); line-height: 1.24; }
-  .f-about .f-about__body { margin-top: 5vh; }
-}
 /* 2) Black hero on returning home: the red poster is ALWAYS visible
    under the shader canvas. If the canvas is paused/transparent/black
    the poster (red wave) shows through instead of a black screen, and
@@ -1561,11 +1546,6 @@ html.is-burning-top .route-layer:not(.burn-page) main > :nth-child(n+2) {
 .reference-backdrop-hero.is-live { background: transparent; }
 .reference-backdrop-hero canvas { position: relative; z-index: 1; }
 .hero-poster { z-index: 0; }
-/* 3) Wordmark slices (entrance movement) */
-.hero__wordmark-slice { position: absolute; inset: 0; will-change: transform, opacity; }
-@media (prefers-reduced-motion: reduce) {
-  .hero__wordmark-slice { transform: none !important; opacity: 1 !important; }
-}
 /* Red loader sphere: CSS red-marble placeholder under the red shader
    canvas (grey poster hidden, so no BNW sphere and no colour flip). */
 .loading-marble-poster img { visibility: hidden; }
@@ -1576,4 +1556,62 @@ html.is-burning-top .route-layer:not(.burn-page) main > :nth-child(n+2) {
   background-size: min(64vh, 84vw) min(64vh, 84vw);
   background-position: center 52%;
   background-repeat: no-repeat;
+}
+
+/* ---- Loader: older red sphere + 3D grids in grey background ---- */
+/* Perspective grid room behind the (now transparent) sphere canvas:
+   back wall + floor plane, transform-only drift, static low-end. */
+.loading-screen { background: radial-gradient(120% 90% at 50% 38%, #c4c5c7 0%, #b8b9bb 55%, #a9aaac 100%); }
+.loading-grid { position: absolute; inset: 0; overflow: hidden; perspective: 900px; pointer-events: none; }
+.loading-grid::before, .loading-grid::after {
+  content: ""; position: absolute; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgb(16 17 20 / .14) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgb(16 17 20 / .14) 0 1px, transparent 1px 64px);
+}
+/* back wall */
+.loading-grid::before {
+  inset: -12% -6% 26% -6%;
+  opacity: .55;
+  -webkit-mask-image: radial-gradient(75% 90% at 50% 45%, #000 30%, transparent 78%);
+          mask-image: radial-gradient(75% 90% at 50% 45%, #000 30%, transparent 78%);
+}
+/* floor plane receding to the horizon */
+.loading-grid::after {
+  left: -60%; right: -60%; bottom: -18%; height: 62%;
+  transform: rotateX(64deg);
+  transform-origin: 50% 100%;
+  opacity: .8;
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 96%);
+          mask-image: linear-gradient(to top, #000 55%, transparent 96%);
+  animation: loading-grid-drift 7s linear infinite;
+}
+@keyframes loading-grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 64px, 0 0; }
+}
+/* Placeholder sphere is a true circle (no square bounds) under canvas */
+.loading-marble-poster {
+  inset: auto; left: 50%; top: 52%;
+  width: min(44vh, 78vw); height: min(44vh, 78vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 42% 38%, rgb(255 190 175 / .9) 0%, rgb(255 90 70 / .45) 10%, transparent 26%),
+    radial-gradient(circle at 50% 50%, #c40d12 0%, #8f070c 46%, #4d0306 78%, #2e0204 100%);
+  background-size: 100% 100%;
+  background-position: center;
+  box-shadow: 0 6vh 8vh rgb(20 2 3 / .35);
+}
+.loading-visual.is-live .loading-marble-poster { opacity: 0; transition: opacity .55s ease; }
+@media (max-width: 809.98px) {
+  .loading-grid::before, .loading-grid::after {
+    background:
+      repeating-linear-gradient(0deg, rgb(16 17 20 / .12) 0 1px, transparent 1px 44px),
+      repeating-linear-gradient(90deg, rgb(16 17 20 / .12) 0 1px, transparent 1px 44px);
+  }
+  .loading-grid::after { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-grid::after { animation: none; }
 }

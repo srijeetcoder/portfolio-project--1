@@ -19,7 +19,7 @@ export function About() {
         <h2 id="about-title" className="sr-only">About me</h2>
         <div className="about-lede-wrap">
           <LiquidLede className="f-lede" text={portfolio.about.biography} progress={scene.enabled ? scene.progress : undefined}>
-            <span className="f-w">Cuts</span>{' '}<span className="f-w">that</span>{' '}<span className="f-w">hold</span>{' '}<span className="f-w">attention.</span>{' '}
+            <span className="f-w">I'm</span>{' '}<span className="f-w">{portfolio.identity.name}.</span>{' '}
             <span className="f-w f-face" role="img" aria-label={portfolio.about.photograph ? portfolio.identity.name : 'Profile photograph placeholder'}>
               {portfolio.about.photograph
                 ? <img className="f-face__img" src={mediaUrl(portfolio.about.photograph)} alt="" loading="lazy" width={120} height={120} />
