@@ -49,8 +49,9 @@ vec3 stone(vec3 p, vec3 n, vec3 rd) {
   float line = abs(sin(q.x * 3.4 + q.y * 1.6 + q.z * .85 + warp * 4.2));
   float vein = pow(1. - smoothstep(.008, .12, line), 2.0) * 1.8;
   float cloud = fbm(q * 6.4 + 1.3);
-  vec3 base = mix(vec3(.004,.005,.006), vec3(.018,.020,.023), cloud);
-  base = mix(base, vec3(0., 0., 0.), vein * 1.2);
+  // Red marble sphere (user request): deep red stone, glowing veins.
+  vec3 base = mix(vec3(.10,.002,.004), vec3(.34,.012,.018), cloud);
+  base = mix(base, vec3(.85,.10,.05), vein * .55);
   vec3 light = normalize(vec3(-.6, 1.1, 1.8));
   float diffuse = .25 + .75 * max(dot(n, light), 0.);
   float facing = max(dot(n, -rd), 0.);
@@ -59,7 +60,7 @@ vec3 stone(vec3 p, vec3 n, vec3 rd) {
   float fine = noise(q * 72.);
   vec3 halfLight = normalize(light - rd);
   float gloss = pow(max(dot(n, halfLight), 0.), 200. + fine * 80.); // sharper, sharper highlights
-  vec3 color = base * diffuse * 2.1 + reflected * fresnel + gloss * vec3(.5); // brighter gloss
+  vec3 color = base * diffuse * 1.9 + reflected * fresnel * vec3(1.,.38,.32) + gloss * vec3(.9,.55,.5);
   color *= .92 + .08 * facing;
   return color;
 }
@@ -90,8 +91,8 @@ void main() {
     vec3 hit = ro + rd * t;
     vec3 shaded = stone(hit, normalize(hit), rd);
     color = mix(background, shaded, smoothstep(0., .014, discriminant));
-    // Original grey/black marble, matching the poster. A red tint
-    // here made the sphere flip grey -> red when the canvas went live.
+    // Red marble, matching the red poster so there is no colour flip
+    // when the canvas goes live.
   }
   color = pow(max(color, vec3(0.)), vec3(1. / 2.2));
   color += (hash(vec3(gl_FragCoord.xy, 7.)) - .5) / 300.;

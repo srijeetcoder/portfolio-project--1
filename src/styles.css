@@ -1535,3 +1535,45 @@ html.is-burning-top .route-layer:not(.burn-page) main > :nth-child(n+2) {
   font-size: clamp(13px, 1.35vw, 16px);
 }
 .form-error a, .form-success p { overflow-wrap: anywhere; }
+
+/* ---- Live fixes 2026-12-23 evening ---- */
+/* 1) Home About lede was congested: huge type filling the screen.
+   Smaller, airier, capped width; photo circle in proportion. */
+.f-about .f-lede {
+  font-size: clamp(1.9rem, 3.35vw, 3.55rem);
+  line-height: 1.18;
+  letter-spacing: -.028em;
+  max-width: 1120px;
+}
+.f-about .f-face { width: .92em; height: .92em; margin: -.06em .04em -.06em .12em; vertical-align: -.08em; }
+.f-about .f-about__body { margin-top: 8vh; }
+.f-about.scene-stage, .about-story { padding-top: 13vh; padding-bottom: 11vh; }
+@media (max-width: 809.98px) {
+  .f-about .f-lede { font-size: clamp(1.55rem, 6.8vw, 2.15rem); line-height: 1.24; }
+  .f-about .f-about__body { margin-top: 5vh; }
+}
+/* 2) Black hero on returning home: the red poster is ALWAYS visible
+   under the shader canvas. If the canvas is paused/transparent/black
+   the poster (red wave) shows through instead of a black screen, and
+   the color-dodge wordmark stays bright. */
+.hero__gradient { background: #c80000 url("../reference/images/reference-hero.webp") 50% 0 / cover no-repeat; }
+.hero__gradient:has(.reference-backdrop.is-live) .hero-poster { visibility: visible; }
+.reference-backdrop-hero.is-live { background: transparent; }
+.reference-backdrop-hero canvas { position: relative; z-index: 1; }
+.hero-poster { z-index: 0; }
+/* 3) Wordmark slices (entrance movement) */
+.hero__wordmark-slice { position: absolute; inset: 0; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__wordmark-slice { transform: none !important; opacity: 1 !important; }
+}
+/* Red loader sphere: CSS red-marble placeholder under the red shader
+   canvas (grey poster hidden, so no BNW sphere and no colour flip). */
+.loading-marble-poster img { visibility: hidden; }
+.loading-marble-poster {
+  background:
+    radial-gradient(circle at 42% 38%, rgb(255 190 175 / .95) 0%, rgb(255 90 70 / .55) 9%, transparent 24%),
+    radial-gradient(circle at 50% 52%, #d80f14 0%, #a30a10 42%, #5d0408 72%, #380205 88%, transparent 89%);
+  background-size: min(64vh, 84vw) min(64vh, 84vw);
+  background-position: center 52%;
+  background-repeat: no-repeat;
+}

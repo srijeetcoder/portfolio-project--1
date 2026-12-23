@@ -12,6 +12,8 @@ import { usePortfolioReady } from '../lib/bootRuntime';
 import type { CSSProperties } from 'react';
 import type { Project } from '../types';
 
+const wordmarkSlices: Array<[number, number]> = [[0, 14], [13, 27], [26, 40], [39, 53], [52, 66], [65, 79], [78, 90], [89, 100]];
+
 export function Hero({ onPlay }: { onPlay: (project: Project) => void }) {
   // onPlay is kept for API compatibility but no longer used in Hero since Watch Showreel was replaced
   void onPlay;
@@ -20,6 +22,8 @@ export function Hero({ onPlay }: { onPlay: (project: Project) => void }) {
   const copyRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const loaded = usePortfolioReady();
+  const lowEnd = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency || 8) <= 4
+    || (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches));
   const scene = usePinnedScene(sceneRef, heroRef);
   const shot = useTransform(scene.progress, value => value * value * (3 - 2 * value));
   const cameraY = useTransform(shot, value => -scene.height * 0.2 * value);
@@ -54,12 +58,19 @@ export function Hero({ onPlay }: { onPlay: (project: Project) => void }) {
               loading="eager" fetchPriority="high" decoding="async" />
             <ReferenceBackdrop kind="hero" />
           </div>
-          <motion.div className="hero__logo-blend" aria-hidden="true"
-            initial={{ opacity: 0, y: 170, scale: 0.965, clipPath: 'inset(100% 0% 0% 0%)' }}
-            animate={loaded ? { opacity: 1, y: 0, scale: 1, clipPath: 'inset(0% 0% 0% 0%)' } : { opacity: 0, y: 170, scale: 0.965, clipPath: 'inset(100% 0% 0% 0%)' }}
-            transition={{ duration: reduced ? 0 : 1.45, delay: reduced ? 0 : 0.05, ease: [0.16, 1, 0.3, 1] }}>
-            <div className="hero__wordmark" />
-          </motion.div>
+          {/* Big abhi.fx letters move by themselves on load-in: the
+              wordmark is cut into vertical slices that rise, tilt and
+              settle in stagger (single static layer on low-end /
+              reduced-motion). Runs on first load and on returning home. */}
+          <div className="hero__logo-blend" aria-hidden="true">
+            {wordmarkSlices.map((slice, i) => (
+              <motion.div key={i} className="hero__wordmark hero__wordmark-slice"
+                style={{ clipPath: `inset(-6% ${100 - slice[1]}% -6% ${slice[0]}%)` }}
+                initial={reduced || lowEnd ? false : { opacity: 0, y: 190, rotate: -2.5, scale: 0.96 }}
+                animate={loaded ? { opacity: 1, y: [190, -14, 0], rotate: [-2.5, 0.6, 0], scale: [0.96, 1.015, 1] } : { opacity: 0, y: 190 }}
+                transition={{ duration: reduced || lowEnd ? 0 : 1.25, delay: reduced || lowEnd ? 0 : 0.08 + i * 0.075, times: [0, 0.72, 1], ease: [0.16, 1, 0.3, 1] }} />
+            ))}
+          </div>
           <div className="hero__silhouette" aria-hidden="true" />
         </motion.div>
         <motion.div className="hero__fade" style={{ opacity: reduced ? 0 : fade }} />
