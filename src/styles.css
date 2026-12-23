@@ -1558,38 +1558,7 @@ html.is-burning-top .route-layer:not(.burn-page) main > :nth-child(n+2) {
   background-repeat: no-repeat;
 }
 
-/* ---- Loader: older red sphere + 3D grids in grey background ---- */
-/* Perspective grid room behind the (now transparent) sphere canvas:
-   back wall + floor plane, transform-only drift, static low-end. */
-.loading-screen { background: radial-gradient(120% 90% at 50% 38%, #c4c5c7 0%, #b8b9bb 55%, #a9aaac 100%); }
-.loading-grid { position: absolute; inset: 0; overflow: hidden; perspective: 900px; pointer-events: none; }
-.loading-grid::before, .loading-grid::after {
-  content: ""; position: absolute; pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgb(16 17 20 / .14) 0 1px, transparent 1px 64px),
-    repeating-linear-gradient(90deg, rgb(16 17 20 / .14) 0 1px, transparent 1px 64px);
-}
-/* back wall */
-.loading-grid::before {
-  inset: -12% -6% 26% -6%;
-  opacity: .55;
-  -webkit-mask-image: radial-gradient(75% 90% at 50% 45%, #000 30%, transparent 78%);
-          mask-image: radial-gradient(75% 90% at 50% 45%, #000 30%, transparent 78%);
-}
-/* floor plane receding to the horizon */
-.loading-grid::after {
-  left: -60%; right: -60%; bottom: -18%; height: 62%;
-  transform: rotateX(64deg);
-  transform-origin: 50% 100%;
-  opacity: .8;
-  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 96%);
-          mask-image: linear-gradient(to top, #000 55%, transparent 96%);
-  animation: loading-grid-drift 7s linear infinite;
-}
-@keyframes loading-grid-drift {
-  from { background-position: 0 0, 0 0; }
-  to { background-position: 0 64px, 0 0; }
-}
+/* ---- Loader: old red sphere, plain grey background (no grid) ---- */
 /* Placeholder sphere is a true circle (no square bounds) under canvas */
 .loading-marble-poster {
   inset: auto; left: 50%; top: 52%;
@@ -1604,14 +1573,3 @@ html.is-burning-top .route-layer:not(.burn-page) main > :nth-child(n+2) {
   box-shadow: 0 6vh 8vh rgb(20 2 3 / .35);
 }
 .loading-visual.is-live .loading-marble-poster { opacity: 0; transition: opacity .55s ease; }
-@media (max-width: 809.98px) {
-  .loading-grid::before, .loading-grid::after {
-    background:
-      repeating-linear-gradient(0deg, rgb(16 17 20 / .12) 0 1px, transparent 1px 44px),
-      repeating-linear-gradient(90deg, rgb(16 17 20 / .12) 0 1px, transparent 1px 44px);
-  }
-  .loading-grid::after { animation: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .loading-grid::after { animation: none; }
-}
