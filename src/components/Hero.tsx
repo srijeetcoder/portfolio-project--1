@@ -43,7 +43,7 @@ export function Hero({ onPlay }: { onPlay: (project: Project) => void }) {
 
   useEffect(() => {
     if (!loaded) return;
-    const control = animate(entrance, 1, { duration: reduced ? 0 : 0.8, delay: reduced ? 0 : 0.2 });
+    const control = animate(entrance, 1, { duration: reduced ? 0 : 1.2, delay: reduced ? 0 : 0.35 });
     return () => control.stop();
   }, [reduced, entrance, loaded]);
 
@@ -59,8 +59,8 @@ export function Hero({ onPlay }: { onPlay: (project: Project) => void }) {
             <ReferenceBackdrop kind="hero" />
           </div>
           <motion.div className="hero__logo-blend" aria-hidden="true"
-            initial={{ opacity: 0, y: -60 }} animate={{ opacity: loaded ? 1 : 0, y: loaded ? 0 : -60 }}
-            transition={{ duration: reduced ? 0 : 1.1, ease: [0.11, 0.06, 0.18, 1] }}>
+            initial={{ opacity: 0, y: 170 }} animate={{ opacity: loaded ? 1 : 0, y: loaded ? 0 : 170 }}
+            transition={{ duration: reduced ? 0 : 1.45, delay: reduced ? 0 : 0.15, ease: [0.16, 1, 0.3, 1] }}>
             <div className="hero__wordmark" />
           </motion.div>
           <div className="hero__silhouette" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function Hero({ onPlay }: { onPlay: (project: Project) => void }) {
         <motion.div className="hero__fade" style={{ opacity: reduced ? 0 : fade }} />
       </div>
       <h1 className="sr-only" id="hero-title">{portfolio.identity.role}. {portfolio.hero.headline.join(' ')}</h1>
-      <motion.div className="atf-what hero-copy" ref={copyRef} style={{ y: copyY, opacity: copyOpacity }}>
+      <motion.div className={"atf-what hero-copy" + (loaded ? " is-risen" : "")} ref={copyRef} style={{ y: copyY, opacity: copyOpacity }}>
         <div className="atf-intro">
           <p className="atf-st hero-description">{portfolio.hero.introduction}</p>
           <div className="hero-actions">

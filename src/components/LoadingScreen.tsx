@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { animate, m as motion, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
+import { animate, useMotionValue, useMotionValueEvent, useReducedMotion } from 'motion/react';
 import { bootRuntime, completeBootTask, releasePortfolio, settleBootFallbacks, startShutterReveal, useBootProgress } from '../lib/bootRuntime';
 import { mediaUrl, portfolio, projects } from '../data/content';
 import editorLogo from '../../reference/images/editor-logo.svg';
-import type { mountLoadingMarble } from '../lib/loadingMarble';
+import { mountLoadingMarble } from '../lib/loadingMarble';
 
 export function LoadingScreen() {
   const preview = typeof location !== 'undefined' && import.meta.env.DEV && new URLSearchParams(location.search).has('loader-preview');
@@ -57,11 +57,12 @@ export function LoadingScreen() {
     // Marble must never gate the exit for long: settle its task
     // after 2s even if shader compile is still pending.
     const marbleTimeout = setTimeout(() => completeBootTask('marble'), 2000);
-    const defer = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 60));
-    const idleId = defer(() => { void import('../lib/loadingMarble').then(async module => {
-      if (cancelled) return;
+    // Preloaded: shader module is bundled with the app and compiles
+    // immediately on first mount (not idle-deferred), so the real
+    // sphere crossfades in over the matching poster within frames.
+    void (async () => {
       try {
-        const instance = await module.mountLoadingMarble(host, Boolean(reduced), controller.signal);
+        const instance = await mountLoadingMarble(host, Boolean(reduced), controller.signal);
         if (cancelled) { instance.dispose(); return; }
         marble = instance; completeBootTask('marble');
       } catch (error) {
@@ -70,9 +71,8 @@ export function LoadingScreen() {
           completeBootTask('marble');
         }
       }
-    });
-    });
-    return () => { cancelled = true; clearTimeout(marbleTimeout); controller.abort(); if (window.cancelIdleCallback) window.cancelIdleCallback(idleId as number); marble?.dispose(); };
+    })();
+    return () => { cancelled = true; clearTimeout(marbleTimeout); controller.abort(); marble?.dispose(); };
   }, [visible, reduced]);
 
   useEffect(() => {
@@ -92,15 +92,13 @@ export function LoadingScreen() {
   useEffect(() => {
     if (!exiting) return;
     // Unmount even if the fade's onAnimationComplete never fires.
-    const timer = setTimeout(() => setVisible(false), reduced ? 350 : 750);
+    const timer = setTimeout(() => setVisible(false), reduced ? 350 : 1050);
     return () => clearTimeout(timer);
   }, [exiting, reduced]);
 
   if (!visible) return null;
   return (
-    <motion.div className="loading-screen" data-loader-active="true" initial={{ opacity: 1 }} animate={{ opacity: exiting ? 0 : 1 }}
-      transition={{ duration: reduced ? 0.25 : 0.5, ease: [0.65, 0, 0.35, 1] }}
-      onAnimationComplete={() => { if (exiting) setVisible(false); }}>
+    <div className={"loading-screen" + (exiting ? " is-exiting" : "")} data-loader-active="true">
       <div className="loading-visual" ref={visual} aria-hidden="true">
         <picture className="loading-marble-poster">
           <source media="(max-width: 809px)" srcSet={mediaUrl('/loading/marble-phone.webp')} />
@@ -112,6 +110,6 @@ export function LoadingScreen() {
         <div className="loading-percentage"><span ref={digits}>0</span><span>%</span></div>
         <span className="loading-label">Loading portfolio</span>
       </div>
-    </motion.div>
+    </div>
   );
 }
