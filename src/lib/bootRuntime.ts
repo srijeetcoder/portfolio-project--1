@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from 'react';
 
-const weights = { fonts: 15, hero: 15, poster: 15, motion: 15, background: 15, gallery: 15, marble: 10 };
+// Only what the first paint actually needs. Heavy shaders, the ribbon
+// gallery and videos mount after the reveal and must never gate it —
+// compiling them during the counter was the opening stutter.
+const weights = { fonts: 20, hero: 30, poster: 15, motion: 20, marble: 15 };
 export type BootTask = keyof typeof weights;
 export type ShutterPhase = 'idle' | 'rising' | 'done';
 interface BootState { completed: Set<BootTask>; released: boolean; shutter: ShutterPhase; listeners: Set<() => void> }

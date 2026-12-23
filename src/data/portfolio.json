@@ -19,48 +19,68 @@
   },
   "about": {
     "headline": "Behind the cut.",
-    "biography": "I'm a video editor specializing in dynamic edits, motion graphics, and cinematic storytelling. I turn raw footage into compelling visual narratives with thoughtful pacing, colour, and sound design.",
+    "biography": "A freelance video editor based in Kolkata and working remotely with clients worldwide. I specialise in SaaS product edits, short-form reels, ads and long-form videos — turning raw footage and screen recordings into clear, energetic stories with thoughtful pacing, colour grading and motion graphics.",
     "approach": [
-      { "title": "Pacing", "description": "Keeping every second engaging with well-timed cuts, smooth transitions, and a natural flow." },
-      { "title": "Colour", "description": "Creating the right atmosphere through balanced colour correction and grading." },
-      { "title": "Sound Design", "description": "Using music, sound effects, and audio transitions to make every moment impactful." },
-      { "title": "Attention to Detail", "description": "Perfecting subtitles, animations, visual effects, timing, and small details that make an edit stand out." }
+      {
+        "title": "Pacing",
+        "description": "Keeping every second engaging with well-timed cuts, smooth transitions, and a natural flow."
+      },
+      {
+        "title": "Colour",
+        "description": "Creating the right atmosphere through balanced colour correction and grading."
+      },
+      {
+        "title": "Sound Design",
+        "description": "Using music, sound effects, and audio transitions to make every moment impactful."
+      },
+      {
+        "title": "Attention to Detail",
+        "description": "Perfecting subtitles, animations, visual effects, timing, and small details that make an edit stand out."
+      }
     ],
-    "background": "Great editing captures stories, connects with audiences, and creates memorable experiences. Every frame serves the narrative.",
+    "background": "Every frame has a purpose. From the first cut to the final grade, I shape edits that explain the product, keep viewers watching, and make the brand feel polished — whether it's a 30-second reel or a full-length video.",
     "photograph": "/about/portrait.webp",
     "isPlaceholder": false
   },
   "services": [
     {
-      "title": "Video editing",
-      "description": "Shape raw footage into a focused story with thoughtful pacing, structure, and a clear sense of purpose."
+      "title": "Reels & Shorts",
+      "description": "Fast, hook-first vertical edits for Instagram Reels, YouTube Shorts and TikTok — captions, punchy cuts, sound design and motion that stops the scroll."
+    },
+    {
+      "title": "Long-form editing",
+      "description": "YouTube videos, podcasts and explainers structured for retention: clean pacing, b-roll, graphics and a balanced final mix."
+    },
+    {
+      "title": "Ads & SaaS product videos",
+      "description": "Product demos, feature launches and ad creatives that make software feel simple — screen-recording polish, zooms, callouts and animated UI moments."
     },
     {
       "title": "Colour grading",
-      "description": "Create a consistent visual atmosphere, balancing colour, contrast, and the feeling of every scene."
-    },
-    {
-      "title": "Sound design",
-      "description": "Bring the edit together with considered dialogue, music, sound effects, and a balanced final mix."
+      "description": "Consistent, cinematic colour: correction, contrast and a grade matched to your brand across every scene."
     },
     {
       "title": "Motion graphics",
-      "description": "Support the story with purposeful titles, transitions, and graphics made for the final format."
+      "description": "Titles, lower-thirds, transitions and animated elements in After Effects that support the story without distracting from it."
     }
   ],
-  "servicesArePlaceholders": true,
-  "software": [],
-  "skills": [],
+  "servicesArePlaceholders": false,
+  "software": [
+    "Adobe Premiere Pro",
+    "After Effects",
+    "CapCut"
+  ],
+  "skills": [
+    "Video editing",
+    "Colour grading",
+    "Motion graphics",
+    "Sound design",
+    "SaaS product videos",
+    "Short-form content"
+  ],
   "experience": [],
   "clients": [],
-  "testimonials": [
-    {
-      "quote": "Abhi's edits completely transformed our brand content. The pacing is perfect and the colour grading gives everything a polished, cinematic look.",
-      "name": "Client",
-      "role": "Brand Manager",
-      "isPlaceholder": false
-    }
-  ],
+  "testimonials": [],
   "contact": {
     "email": "abhiruphalder84@gmail.com",
     "instagram": "https://www.instagram.com/abhi.fx690/",
@@ -69,34 +89,39 @@
   },
   "seo": {
     "title": "abhi.fx | Video Editor",
-    "description": "A video editor portfolio for cinematic storytelling, thoughtful editing, colour, and sound. Explore selected work and the showreel.",
-    "url": ""
+    "description": "abhi.fx is a freelance video editor in Kolkata working worldwide — SaaS product videos, reels & shorts, ads, long-form editing, colour grading and motion graphics.",
+    "url": "https://abhifx.cc.cd/"
   },
   "projects": {
     "papon-portfolio/FIRST.mp4": {
       "title": "Liquid Death: Unforgettable",
       "description": "Bold branding in monochrome.",
-      "category": "Motion graphics", "posterTime": 0.69
+      "category": "Motion graphics",
+      "posterTime": 0.69
     },
     "papon-portfolio/SECOND.mp4": {
       "title": "OfficeMoM: Meetings into Action",
       "description": "Meetings, made actionable.",
-      "category": "Product videos", "posterTime": 10.06
+      "category": "Product videos",
+      "posterTime": 10.06
     },
     "papon-portfolio/THIRD.mp4": {
       "title": "Beyond the Ad",
       "description": "Why the landing page matters.",
-      "category": "Social reels", "posterTime": 9.16
+      "category": "Social reels",
+      "posterTime": 9.16
     },
     "papon-portfolio/FOURTH.mp4": {
       "title": "Admoji: Connected by Motion",
       "description": "Reach and automation in motion.",
-      "category": "Product videos", "posterTime": 31.45
+      "category": "Product videos",
+      "posterTime": 31.45
     },
     "papon-portfolio/FIFTH.mp4": {
       "title": "The Work Behind the Hustle",
       "description": "The time a business takes.",
-      "category": "Social reels", "posterTime": 1.07
+      "category": "Social reels",
+      "posterTime": 1.07
     }
   }
 }

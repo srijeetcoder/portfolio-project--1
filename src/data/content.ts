@@ -7,7 +7,12 @@ export const portfolio: PortfolioConfig = configData;
 export const mediaLibrary: MediaLibrary = mediaData;
 
 export function mediaUrl(path: string) {
-  return import.meta.env.BASE_URL + path.replace(/^\//, '');
+  // Deploy checkouts ship footage under public/videos/ and previews under
+  // public/videos/previews/; map manifest paths onto those locations.
+  const mapped = path
+    .replace(/^\/videos\/papon-portfolio\//, '/videos/')
+    .replace(/^\/previews\//, '/videos/previews/');
+  return import.meta.env.BASE_URL + mapped.replace(/^\//, '');
 }
 
 export function durationLabel(duration: number | null) {
@@ -41,9 +46,14 @@ function enrichProject(item: MediaLibrary['projects'][number]): Project {
 
 const placeholderImages = referencePreviews.map(visual => ({ ...visual, imageAspect: '16 / 9' }));
 
+// Fallback shown only when no media has been generated yet: use the real
+// SaaS edit titles/descriptions from portfolio.json so the gallery never
+// displays placeholder copy.
+const fallbackProjects = Object.values(portfolio.projects);
+
 export const projects: Project[] = mediaLibrary.projects.length
   ? mediaLibrary.projects.map(enrichProject)
-  : placeholderImages.map((visual, index) => ({
+  : fallbackProjects.map((details, index) => ({
       id: 'placeholder-' + index,
       file: '',
       filename: '',
@@ -51,13 +61,13 @@ export const projects: Project[] = mediaLibrary.projects.length
       width: null,
       height: null,
       duration: null,
-      category: 'Reference layout preview',
+      category: details.category || 'Video edit',
       categoryId: 'placeholder',
       fingerprint: '',
-      title: '[Project title]',
-      description: '[A few words about this project.]',
+      title: details.title || 'Video edit',
+      description: details.description || '',
       isPlaceholder: true,
-      ...visual,
+      ...placeholderImages[index % placeholderImages.length],
     }));
 
 export const showreel: Project = mediaLibrary.showreel

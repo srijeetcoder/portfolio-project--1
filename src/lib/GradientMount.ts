@@ -18,7 +18,7 @@ async function workerMount(parent: HTMLElement, fragment: string, values: Record
   }
   let visible = true, actualSpeed = speed, disposed = false;
   const dimensions = () => {
-    const box = parent.getBoundingClientRect(), targetRatio = Math.max(2, devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    const box = parent.getBoundingClientRect(), targetRatio = Math.min(1.5, devicePixelRatio || 1);
     const wantedWidth = Math.round(box.width) * targetRatio, wantedHeight = Math.round(box.height) * targetRatio;
     const scale = Math.min(1, Math.sqrt(maxPixels / Math.max(1, wantedWidth * wantedHeight)));
     const width = Math.max(1, Math.round(wantedWidth * scale)), height = Math.max(1, Math.round(wantedHeight * scale));
@@ -37,9 +37,15 @@ async function workerMount(parent: HTMLElement, fragment: string, values: Record
   worker.postMessage({ type: 'init', canvas: surface, fragment, values: encoded, speed, frame, ...dimensions() }, [surface, ...bitmaps]);
   try { await initialized; } catch (error) { worker.terminate(); canvas.remove(); throw error; }
   if (signal.aborted) { abort(); throw new DOMException('Shader setup cancelled', 'AbortError'); }
-  parent.append(canvas);
   const update = () => worker.postMessage({ type: 'speed', speed: visible && !document.hidden ? actualSpeed : 0 });
-  const resize = () => { if (!disposed) worker.postMessage({ type: 'resize', ...dimensions() }); };
+  let lastSize = '';
+  const resize = () => {
+    if (disposed) return;
+    const next = dimensions(), key = next.width + 'x' + next.height;
+    if (key === lastSize) return; // avoid canvas realloc churn on scroll-driven observer fires
+    lastSize = key;
+    worker.postMessage({ type: 'resize', ...next });
+  };
   const observer = new ResizeObserver(resize), visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); });
   observer.observe(parent); visibility.observe(parent); document.addEventListener('visibilitychange', update);
   window.visualViewport?.addEventListener('resize', resize);
@@ -100,9 +106,12 @@ export async function createGradientMount(parent: HTMLElement, fragment: string,
   }
   let disposed = false, visible = true, raf = 0, last = performance.now(), current = frame;
   let actualSpeed = speed;
+  let drawn = false;
   const render = (time: number) => {
     if (disposed) return;
     const running = visible && !document.hidden ? actualSpeed : 0;
+    if (!running && drawn) { raf = 0; return; } // pausing keeps last frame, no redraw
+    drawn = true;
     current += (time - last) * running; last = time;
     gl.useProgram(program); gl.uniform1f(location('u_time'), current / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -112,10 +121,14 @@ export async function createGradientMount(parent: HTMLElement, fragment: string,
     cancelAnimationFrame(raf); last = performance.now();
     render(last);
   };
+  let lastBox = '';
   const resize = () => {
     if (disposed) return;
     const box = parent.getBoundingClientRect();
-    const ratio = Math.max(2, devicePixelRatio || 1) * (window.visualViewport?.scale || 1);
+    const boxKey = Math.round(box.width) + 'x' + Math.round(box.height);
+    if (boxKey === lastBox && drawn) return; // no realloc churn on observer refires
+    lastBox = boxKey;
+    const ratio = Math.min(1.5, devicePixelRatio || 1);
     const wantedWidth = Math.round(box.width) * ratio, wantedHeight = Math.round(box.height) * ratio;
     const scale = Math.min(1, Math.sqrt(maxPixels / Math.max(1, wantedWidth * wantedHeight)));
     canvas.width = Math.max(1, Math.round(wantedWidth * scale)); canvas.height = Math.max(1, Math.round(wantedHeight * scale));
@@ -133,7 +146,9 @@ export async function createGradientMount(parent: HTMLElement, fragment: string,
     dispose() {
       disposed = true; cancelAnimationFrame(raf); observer.disconnect(); visibility.disconnect();
       document.removeEventListener('visibilitychange', resume); window.visualViewport?.removeEventListener('resize', resize);
-      textures.forEach(texture => gl.deleteTexture(texture)); gl.deleteBuffer(buffer); gl.deleteProgram(program); canvas.remove();
+      textures.forEach(texture => gl.deleteTexture(texture)); gl.deleteBuffer(buffer); gl.deleteProgram(program);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      canvas.width = 1; canvas.height = 1; canvas.remove();
     },
   };
 }

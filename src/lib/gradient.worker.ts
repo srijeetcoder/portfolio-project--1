@@ -15,7 +15,15 @@ function draw(time: number) {
   gl.uniform1f(location('u_time'), current / 1000); gl.drawArrays(gl.TRIANGLES, 0, 6);
   raf = speed ? requestAnimationFrame(draw) : 0;
 }
-function render() { cancelAnimationFrame(raf); last = performance.now(); draw(last); }
+let drawn = false;
+function render() {
+  cancelAnimationFrame(raf);
+  // Pausing (e.g. for the burn transition) must not cost a full
+  // shader frame: keep the last presented frame instead.
+  if (!speed && drawn) return;
+  drawn = true;
+  last = performance.now(); draw(last);
+}
 function resize() {
   if (!ready || !gl) return;
   canvas.width = width; canvas.height = height; gl.viewport(0, 0, width, height); gl.useProgram(program);

@@ -14,17 +14,17 @@ export default defineConfig({
     {
       name: 'local-portfolio-media',
       configureServer(server) {
-        server.middlewares.use('/previews', serveStatic(resolve('videos/.previews'), { fallthrough: false, index: false }));
+        server.middlewares.use('/previews', serveStatic(resolve('videos/.previews'), { fallthrough: true, index: false }));
         // Stream originals directly from the requested videos folder, including byte ranges.
         server.middlewares.use('/videos', serveStatic(resolve('videos'), {
-          fallthrough: false,
+          fallthrough: true,
           index: false,
         }));
       },
       configurePreviewServer(server) {
-        server.middlewares.use('/previews', serveStatic(resolve(server.config.build.outDir, 'previews'), { fallthrough: false, index: false }));
+        server.middlewares.use('/previews', serveStatic(resolve(server.config.build.outDir, 'previews'), { fallthrough: true, index: false }));
         server.middlewares.use('/videos', serveStatic(resolve(server.config.build.outDir, 'videos'), {
-          fallthrough: false,
+          fallthrough: true,
           index: false,
         }));
       },

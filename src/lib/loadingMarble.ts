@@ -90,7 +90,8 @@ void main() {
     vec3 hit = ro + rd * t;
     vec3 shaded = stone(hit, normalize(hit), rd);
     color = mix(background, shaded, smoothstep(0., .014, discriminant));
-    color = color * vec3(1.8, 0.35, 0.35); // stronger red tint for sphere only, matches landing page accent rgb(239 68 68)
+    // Original grey/black marble, matching the poster. A red tint
+    // here made the sphere flip grey -> red when the canvas went live.
   }
   color = pow(max(color, vec3(0.)), vec3(1. / 2.2));
   color += (hash(vec3(gl_FragCoord.xy, 7.)) - .5) / 300.;
@@ -116,8 +117,8 @@ export async function mountLoadingMarble(host: HTMLElement, reduced: boolean, si
   const started = performance.now();
   host.append(canvas);
   const resize = () => {
-    const bounds = host.getBoundingClientRect(), ratio = Math.min(2, devicePixelRatio || 1);
-    const factor = Math.min(ratio, Math.sqrt(1300000 / Math.max(1, bounds.width * bounds.height)));
+    const bounds = host.getBoundingClientRect(), ratio = Math.min(1.25, devicePixelRatio || 1);
+    const factor = Math.min(ratio, Math.sqrt(700000 / Math.max(1, bounds.width * bounds.height)));
     canvas.width = Math.max(1, Math.round(bounds.width * factor)); canvas.height = Math.max(1, Math.round(bounds.height * factor));
     gl.viewport(0, 0, canvas.width, canvas.height);
     render(performance.now());
@@ -136,6 +137,8 @@ export async function mountLoadingMarble(host: HTMLElement, reduced: boolean, si
   resize(); host.classList.add('is-live'); visibility();
   return { dispose() {
     disposed = true; cancelAnimationFrame(frame); observer.disconnect(); document.removeEventListener('visibilitychange', visibility);
-    gl.deleteBuffer(buffer); gl.deleteVertexArray(vao); gl.deleteProgram(program); canvas.remove(); host.classList.remove('is-live');
+    gl.deleteBuffer(buffer); gl.deleteVertexArray(vao); gl.deleteProgram(program);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    canvas.width = 1; canvas.height = 1; canvas.remove(); host.classList.remove('is-live');
   } };
 }

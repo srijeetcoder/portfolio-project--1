@@ -12,7 +12,7 @@ export function Contact() {
           : <span className="f-contact__mail contact-email">[Your email address]</span>}
         <div className="contact-actions f-contact__go">
           {email
-            ? <a className="f-showall" href={'mailto:' + email}><RollContent label="Start a project" /></a>
+            ? <a className="f-showall" href="#/contact"><RollContent label="Start a project" /></a>
             : <button className="f-showall" disabled><RollContent label="Contact coming soon" /></button>}
         </div>
       </div>

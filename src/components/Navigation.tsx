@@ -2,19 +2,24 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { animate, m as motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { portfolio, mediaUrl } from '../data/content';
+import { routes } from '../lib/routes';
+import { usePortfolioReady } from '../lib/bootRuntime';
+import type { Route } from '../lib/routes';
 import editorLogo from '../../reference/images/editor-logo.svg';
 
-export function Navigation() {
+export function Navigation({ route, committedRoute }: { route: Route; committedRoute: Route }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const loaded = usePortfolioReady();
   const { scrollY } = useScroll();
   const headerY = useMotionValue(0);
   const hidden = useRef(false);
   const lastScroll = useRef(0);
   const motionControl = useRef<{ stop: () => void } | null>(null);
   const heroBottom = useRef(750);
+  const routeRef = useRef(route); routeRef.current = route;
 
   function showHeader(hide: boolean) {
     if (hide === hidden.current) return;
@@ -28,6 +33,8 @@ export function Navigation() {
     const header = headerRef.current;
     if (!header) return;
     header.classList.toggle('is-solid', position >= heroBottom.current - 96);
+    // Cream About hero: dark header text/logo until scrolled past it.
+    header.classList.toggle('nav-on-cream', routeRef.current === 'about' && position < innerHeight * 0.92);
   }
 
   useMotionValueEvent(scrollY, 'change', position => {
@@ -50,7 +57,7 @@ export function Navigation() {
   });
 
   useEffect(() => {
-    const main = document.querySelector('main');
+    const main = document.getElementById('main-content');
     if (!main) return;
     const measure = () => {
       heroBottom.current = document.getElementById('hero')?.offsetHeight || 750;
@@ -60,11 +67,13 @@ export function Navigation() {
     observer.observe(main);
     measure();
     return () => { observer.disconnect(); motionControl.current?.stop(); };
-  }, [scrollY]);
+  }, [scrollY, committedRoute]);
 
   useEffect(() => {
     if (reducedMotion || menuOpen) showHeader(false);
   }, [reducedMotion, menuOpen]);
+
+  useEffect(() => { updateTone(scrollY.get()); }, [route]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!menuOpen || !dialogRef.current) return;
@@ -82,12 +91,18 @@ export function Navigation() {
 
   return (
     <>
-      <motion.header className="topbar site-header" ref={headerRef} style={{ y: headerY }} onFocusCapture={() => showHeader(false)}>
-        <div className="header-inner container">
-          <a className="topbar__logo brand" href="#hero" aria-label={portfolio.identity.name + ', home'}>
+      <motion.header className="topbar site-header" ref={headerRef} style={{ y: headerY }}
+        initial={{ opacity: 0 }} animate={{ opacity: loaded ? 1 : 0 }}
+        transition={{ duration: reducedMotion ? 0 : 0.8, delay: reducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }} onFocusCapture={() => showHeader(false)}>
+        <div className={"header-inner container" + (loaded ? " is-risen" : "")}>
+          <a className="topbar__logo brand" href="#/" aria-label={portfolio.identity.name + ', home'}>
             <img src={portfolio.identity.logo ? mediaUrl(portfolio.identity.logo) : editorLogo} alt={portfolio.identity.name} width={110} height={50} />
           </a>
           <nav className="topbar__nav desktop-nav" aria-label="Primary navigation">
+            {routes.map(item => (
+              <a key={item.id} href={item.href} className={'nav-link' + (route === item.id ? ' is-active' : '')}
+                aria-current={route === item.id ? 'page' : undefined}>{item.label}</a>
+            ))}
           </nav>
           <button
             className="mobile-menu-toggle"
@@ -115,8 +130,13 @@ export function Navigation() {
             </button>
           </div>
           <nav aria-label="Mobile navigation">
+            {routes.map(item => (
+              <a key={item.id} href={item.href} onClick={() => setMenuOpen(false)}
+                className={route === item.id ? 'is-active' : undefined}
+                aria-current={route === item.id ? 'page' : undefined}>{item.label}</a>
+            ))}
           </nav>
-          <p className="mobile-menu-footer">{portfolio.identity.role}</p>
+          <p className="mobile-menu-footer">{portfolio.identity.role} — Kolkata, remote worldwide</p>
         </dialog>
       )}
     </>

@@ -31,14 +31,14 @@ function ServiceRow({ service, index }: { service: (typeof portfolio.services)[n
   );
 }
 
-export function Services() {
+export function Services({ hideHeading = false }: { hideHeading?: boolean } = {}) {
   return (
     <section id="services" className="f-sec services-section chapter-section" data-tone="black" aria-labelledby="services-title">
       <div className="f-grid">
-        <div className="services-intro">
+        {!hideHeading && (<div className="services-intro">
           <LiquidHeading id="services-title" className="f-title">Services</LiquidHeading>
           {portfolio.servicesArePlaceholders && <p className="section-note">Service list to be confirmed.</p>}
-        </div>
+        </div>)}
         <div className="services-list">
           {portfolio.services.map((service, index) => <ServiceRow key={service.title} service={service} index={index} />)}
         </div>

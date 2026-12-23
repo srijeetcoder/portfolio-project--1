@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePortfolioReady } from '../lib/bootRuntime';
 import { useReducedMotion } from 'motion/react';
 import { subscribeScrollFrame } from '../lib/scrollRuntime';
-import { completeBootTask } from '../lib/bootRuntime';
 import type { RibbonRenderer } from '../lib/ribbon/renderer';
 import type { RefObject } from 'react';
 
@@ -9,9 +9,28 @@ export function RibbonGallery({ section, signature }: { section: RefObject<HTMLE
   const renderer = useRef<RibbonRenderer | null>(null);
   const reduced = useReducedMotion();
   const [epoch, setEpoch] = useState(0);
+  const ready = usePortfolioReady();
+  const [near, setNear] = useState(false);
+  // WebGL ribbon + video textures are heavy: build them only once the
+  // opening is done and the gallery is approaching the viewport, and
+  // DISPOSE them when it scrolls far away (native poster cards show
+  // meanwhile). Keeping ribbon + hero + closing shaders alive for
+  // the whole page was the memory-crash recipe.
+  useEffect(() => {
+    if (!ready || !section.current) return;
+    const observer = new IntersectionObserver(entries => {
+      setNear(entries.some(entry => entry.isIntersecting));
+    }, { rootMargin: '600px 0px' });
+    observer.observe(section.current);
+    return () => observer.disconnect();
+  }, [ready, section]);
   useEffect(() => subscribeScrollFrame((time, delta) => renderer.current?.frame(time, delta)), []);
   useEffect(() => {
-    if (reduced || !section.current) { completeBootTask('gallery'); return; }
+    // Low-end devices get the static native gallery (posters only):
+    // no WebGL canvas, no video textures at all.
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lowEnd = (navigator.hardwareConcurrency || 8) <= 2 || (nav.deviceMemory || 8) <= 4 || Boolean(nav.connection?.saveData);
+    if (reduced || lowEnd || !near || !section.current) return;
     const parent = section.current;
     const canvas = document.createElement('canvas');
     canvas.className = 'ribbon-canvas';
@@ -43,14 +62,12 @@ export function RibbonGallery({ section, signature }: { section: RefObject<HTMLE
         const instance = await createRibbonRenderer(canvas, parent, controller.signal);
         if (cancelled) { instance.dispose(); return; }
         renderer.current = instance;
-        completeBootTask('gallery');
       }
       catch (error) {
         canvas.dataset.rendererError = error instanceof Error ? error.message : 'Renderer unavailable';
-        if (!cancelled) completeBootTask('gallery');
       }
     });
     return () => { cancelled = true; replacements.disconnect(); controller.abort(); canvas.removeEventListener('webglcontextrestored', restored); renderer.current?.dispose(); renderer.current = null; canvas.remove(); };
-  }, [section, signature, reduced, epoch]);
+  }, [section, signature, reduced, epoch, near]);
   return null;
 }

@@ -26,9 +26,9 @@ export async function mountReferenceBackdrop(element: HTMLElement, kind: 'hero' 
   const params = settings[kind];
   // These bytes match the original OKLCH shader uniforms exactly.
   const colors = params.colors.map(([r, g, b]) => [r / 255, g / 255, b / 255, 1]);
-  const pixelRatio = window.devicePixelRatio;
-  const pixelCount = pixelRatio >= 2 || innerWidth * innerHeight * pixelRatio ** 2 > 4000000
-    ? 1600000 : 2600000;
+  // Gradient shaders are soft by design: ~1M pixels is plenty and
+  // halves GPU memory vs the previous 1.6–2.6M caps.
+  const pixelCount = kind === 'hero' ? 1100000 : 800000;
   return createGradientMount(element, kind === 'hero' ? heroShader : grainGradientFragmentShader, {
     u_colorBack: [0, 0, 0, 0], u_colors: colors, u_colorsCount: params.colors.length,
     u_softness: 1, u_intensity: 0.08, u_noise: 0, u_shape: 1, u_fit: 1,

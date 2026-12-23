@@ -15,5 +15,9 @@ const application = (
     </LazyMotion>
   </StrictMode>
 );
-if (container.hasChildNodes()) hydrateRoot(container, application);
-else createRoot(container).render(application);
+// Prerendered HTML is the home page. Hydrating it on an inner-route
+// hash (#/work etc.) mismatches (React #418) and flashes the home
+// page before recovering — client-render those routes instead.
+const innerRoute = /^#\/(work|services|about|contact)\b/.test(window.location.hash);
+if (container.hasChildNodes() && !innerRoute) hydrateRoot(container, application);
+else { container.replaceChildren(); createRoot(container).render(application); }

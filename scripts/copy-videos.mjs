@@ -1,4 +1,4 @@
-import { cp, mkdir, lstat } from 'node:fs/promises';
+import { cp, mkdir, lstat, access } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,5 +10,5 @@ await cp(resolve(root, 'videos'), destination, {
   recursive: true,
   filter: async path => path !== previews && !path.endsWith('.gitkeep') && !(await lstat(path)).isSymbolicLink(),
 });
-await cp(previews, resolve(root, 'dist/previews'), { recursive: true });
+try { await access(previews); await cp(previews, resolve(root, 'dist/previews'), { recursive: true }); } catch { /* previews ship via public/ on deploy checkouts */ }
 console.log('Copied local video assets into the production build.');

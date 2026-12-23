@@ -20,9 +20,12 @@ export function LoadingScreen() {
   useMotionValueEvent(displayed, 'change', value => { if (digits.current) digits.current.textContent = String(Math.round(value)); });
 
   useEffect(() => {
-    const control = animate(displayed, progress, { duration: reduced ? 0 : 0.24, ease: 'easeOut' });
+    // Cap the digits at 99 until the exit actually starts, so the
+    // counter never sits at 100% while tasks/minimum time finish.
+    const target = exiting ? 100 : Math.min(progress, 99);
+    const control = animate(displayed, target, { duration: reduced ? 0 : 0.24, ease: 'easeOut' });
     return () => control.stop();
-  }, [progress, displayed, reduced]);
+  }, [progress, displayed, reduced, exiting]);
 
   useEffect(() => {
     if (!visible) return;
@@ -37,7 +40,7 @@ export function LoadingScreen() {
     poster.src = projects[0]?.poster ? mediaUrl(projects[0].poster) : image?.src || '';
     void poster.decode().catch(() => {}).then(() => completeBootTask('poster'));
     void document.fonts.ready.then(() => completeBootTask('fonts'));
-    const fallback = setTimeout(settleBootFallbacks, 12000);
+    const fallback = setTimeout(settleBootFallbacks, 4000);
     return () => {
       clearTimeout(fallback);
       document.documentElement.style.overflow = previousOverflow;
@@ -50,7 +53,12 @@ export function LoadingScreen() {
     if (!visible || !host) return;
     let cancelled = false, marble: Awaited<ReturnType<typeof mountLoadingMarble>> | null = null;
     const controller = new AbortController();
-    void import('../lib/loadingMarble').then(async module => {
+    // Minimal anti-stutter: compile after first paint/idle; OG poster covers meanwhile.
+    // Marble must never gate the exit for long: settle its task
+    // after 2s even if shader compile is still pending.
+    const marbleTimeout = setTimeout(() => completeBootTask('marble'), 2000);
+    const defer = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 60));
+    const idleId = defer(() => { void import('../lib/loadingMarble').then(async module => {
       if (cancelled) return;
       try {
         const instance = await module.mountLoadingMarble(host, Boolean(reduced), controller.signal);
@@ -63,20 +71,35 @@ export function LoadingScreen() {
         }
       }
     });
-    return () => { cancelled = true; controller.abort(); marble?.dispose(); };
+    });
+    return () => { cancelled = true; clearTimeout(marbleTimeout); controller.abort(); if (window.cancelIdleCallback) window.cancelIdleCallback(idleId as number); marble?.dispose(); };
   }, [visible, reduced]);
 
   useEffect(() => {
-    if (!visible || progress !== 100 || preview) return;
-    const remaining = Math.max(0, (reduced ? 2000 : 2500) - (performance.now() - started.current));
+    if (!visible || preview) return;
+    // Hard cap: whatever is still pending at 3.4s, settle and exit.
+    // The loader can never sit at 100% (or any %) indefinitely.
+    const hardCap = setTimeout(() => {
+      settleBootFallbacks();
+      releasePortfolio(); startShutterReveal(); setExiting(true);
+    }, Math.max(0, 3400 - (performance.now() - started.current)));
+    if (progress !== 100) return () => clearTimeout(hardCap);
+    const remaining = Math.max(0, (reduced ? 1200 : 1700) - (performance.now() - started.current));
     const timer = setTimeout(() => { releasePortfolio(); startShutterReveal(); setExiting(true); }, remaining);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(hardCap); clearTimeout(timer); };
   }, [progress, visible, reduced, preview]);
+
+  useEffect(() => {
+    if (!exiting) return;
+    // Unmount even if the fade's onAnimationComplete never fires.
+    const timer = setTimeout(() => setVisible(false), reduced ? 350 : 750);
+    return () => clearTimeout(timer);
+  }, [exiting, reduced]);
 
   if (!visible) return null;
   return (
     <motion.div className="loading-screen" data-loader-active="true" initial={{ opacity: 1 }} animate={{ opacity: exiting ? 0 : 1 }}
-      transition={{ duration: reduced ? 0.25 : 0.8, ease: [0.65, 0, 0.35, 1] }}
+      transition={{ duration: reduced ? 0.25 : 0.5, ease: [0.65, 0, 0.35, 1] }}
       onAnimationComplete={() => { if (exiting) setVisible(false); }}>
       <div className="loading-visual" ref={visual} aria-hidden="true">
         <picture className="loading-marble-poster">

@@ -10,7 +10,7 @@ export function About() {
   const sceneRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const scene = usePinnedScene(sceneRef, stageRef, { minimumWidth: 1024, minimumHeight: 720, fitStage: true, arrival: true });
-  const tools = portfolio.software.length ? portfolio.software : ['[Editing software]', '[Colour tools]', '[Audio tools]'];
+  const tools = portfolio.software;
   return (
     <section id="about" className="f-sec f-about chapter-section scroll-scene about-scroll-scene" data-tone="white" aria-labelledby="about-title"
       ref={sceneRef} data-pin-state={scene.mode} style={scene.style}>
@@ -19,7 +19,7 @@ export function About() {
         <h2 id="about-title" className="sr-only">About me</h2>
         <div className="about-lede-wrap">
           <LiquidLede className="f-lede" text={portfolio.about.biography} progress={scene.enabled ? scene.progress : undefined}>
-            <span className="f-w">I'm</span>{' '}<span className="f-w">{portfolio.identity.name}.</span>{' '}
+            <span className="f-w">Cuts</span>{' '}<span className="f-w">that</span>{' '}<span className="f-w">hold</span>{' '}<span className="f-w">attention.</span>{' '}
             <span className="f-w f-face" role="img" aria-label={portfolio.about.photograph ? portfolio.identity.name : 'Profile photograph placeholder'}>
               {portfolio.about.photograph
                 ? <img className="f-face__img" src={mediaUrl(portfolio.about.photograph)} alt="" loading="lazy" width={120} height={120} />

@@ -2,15 +2,18 @@ import { useEffect, useRef } from 'react';
 import { useInView, useReducedMotion } from 'motion/react';
 import { scrollRuntime } from '../lib/scrollRuntime';
 import { afterFirstPaint } from '../lib/afterFirstPaint';
-import { completeBootTask } from '../lib/bootRuntime';
 import type { GradientMount } from '../lib/GradientMount';
 
 export function ReferenceBackdrop({ kind }: { kind: 'hero' | 'closing' }) {
   const host = useRef<HTMLDivElement>(null);
   const shader = useRef<GradientMount | null>(null);
   const reducedMotion = useReducedMotion();
-  const inView = useInView(host, { margin: '700px 0px', once: true });
-  const shouldMount = kind === 'hero' || inView;
+  // Toggle, not once: dispose the shader when its section scrolls
+  // far away so hero + ribbon + closing contexts never all stay
+  // alive together (memory crash). Hero is in view at load, so the
+  // black wave is still there from the beginning behind the loader.
+  const inView = useInView(host, { margin: kind === 'hero' ? '300px 0px' : '500px 0px' });
+  const shouldMount = inView;
   const reduced = useRef(reducedMotion);
   reduced.current = reducedMotion;
 
@@ -27,14 +30,12 @@ export function ReferenceBackdrop({ kind }: { kind: 'hero' | 'closing' }) {
         if (cancelled) return;
         const instance = await mountReferenceBackdrop(element!, kind,
           reduced.current || scrollRuntime.paused ? 0 : 0.8, controller.signal);
-        if (!instance) { if (kind === 'hero') completeBootTask('background'); return; }
+        if (!instance) return;
         if (cancelled) { instance.dispose(); return; }
         shader.current = instance;
         instance.setSpeed(reduced.current || scrollRuntime.paused ? 0 : 0.8);
         element!.classList.add('is-live');
-        if (kind === 'hero') completeBootTask('background');
       } catch {
-        if (!cancelled && kind === 'hero') completeBootTask('background');
         // The downloaded reference still provides the non-WebGL appearance.
       }
     }

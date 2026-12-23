@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { scrollRuntime, subscribeScrollFrame } from '../lib/scrollRuntime';
+import { usePortfolioReady } from '../lib/bootRuntime';
 
 type RGB = [number, number, number];
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -46,14 +47,16 @@ function createPalette() {
   });
 }
 
-export function SceneTransitions() {
+export function SceneTransitions({ route }: { route: string }) {
   const reduced = useReducedMotion();
+  const ready = usePortfolioReady();
   const update = useRef<(position: number) => void>(() => {});
   useEffect(() => subscribeScrollFrame(() => update.current(scrollRuntime.y)), []);
   useEffect(() => {
+    if (!ready || route !== 'home') return;
     const about = document.getElementById('about'), services = document.getElementById('services');
     const showreel = document.getElementById('showreel'), closing = document.querySelector<HTMLElement>('.closing-region');
-    const main = document.querySelector('main');
+    const main = document.getElementById('main-content');
     if (!about || !services || !showreel || !closing || !main) return;
     const palette = createPalette();
     const targets = [1, 0, 1, 0];
@@ -107,6 +110,6 @@ export function SceneTransitions() {
       delete document.documentElement.dataset.sceneTone;
       for (const name of ['--f-bg', '--f-fg', '--f-fg2', '--f-rule', '--f-inv']) document.body.style.removeProperty(name);
     };
-  }, [reduced]);
+  }, [reduced, ready, route]);
   return <div className="page-tone" aria-hidden="true" />;
 }

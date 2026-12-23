@@ -31,7 +31,12 @@ function useLiquidReveal(target: RefObject<HTMLElement | null>, words = false, d
 
   useEffect(() => {
     const root = target.current;
-    if (!root || reduced || !nearby) return;
+    // Low-end guard: SVG blur-threshold filters are the priciest effect here.
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lowEnd = matchMedia('(max-width: 809.98px)').matches
+      || (navigator.hardwareConcurrency || 8) <= 4
+      || (nav.deviceMemory || 8) <= 4 || nav.connection?.saveData;
+    if (!root || reduced || !nearby || lowEnd) return;
     const definitions = document.createElementNS(svgNamespace, 'svg');
     definitions.classList.add('fx-defs');
     definitions.setAttribute('width', '0');
@@ -61,8 +66,8 @@ function useLiquidReveal(target: RefObject<HTMLElement | null>, words = false, d
 
     draw.current = progress => {
       records.forEach((record, index) => {
-        const start = words && records.length > 1 ? index / (records.length - 1) * 0.78 : 0;
-        const local = Math.min(1, Math.max(0, (progress - start) / (words ? 0.22 : 1)));
+        const start = words && records.length > 1 ? index / (records.length - 1) * 0.55 : 0;
+        const local = Math.min(1, Math.max(0, (progress - start) / (words ? 0.18 : 1)));
         const amount = record.max * Math.pow(1 - local, 1.6);
         const radius = amount < 0.25 ? 0 : amount;
         if (record.last >= 0 && Math.abs(radius - record.last) < 0.25 && radius !== 0) return;
@@ -79,15 +84,18 @@ function useLiquidReveal(target: RefObject<HTMLElement | null>, words = false, d
         record.blur.setAttribute('stdDeviation', radius.toFixed(2));
         record.matrix.setAttribute('values', `1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 ${gain.toFixed(3)} ${bias.toFixed(3)}`);
         record.element.style.filter = `url(#${record.filter.id})`;
-        const red = Math.min(1, radius / (8 * record.max / 40)) * 100;
+        const red = Math.min(1, radius / (8 * record.max / 40)) * 55;
         record.element.style.color = `color-mix(in srgb, var(--liquid-from) ${red.toFixed(1)}%, currentColor)`;
       });
     };
 
     const measure = () => {
       records.forEach(record => {
-        record.max = Math.max(2, Math.min(40, parseFloat(getComputedStyle(record.element).fontSize) * (words ? 0.2 : 0.24)));
-        const padding = record.max * 3;
+        // Small radius only: the previous 0.2em word blur turned the
+        // About lede into unreadable red blobs mid-scroll and cost
+        // huge SVG filter regions. Headings keep a gentle liquid feel.
+        record.max = Math.max(1.5, Math.min(words ? 7 : 14, parseFloat(getComputedStyle(record.element).fontSize) * (words ? 0.07 : 0.12)));
+        const padding = record.max * 1.6;
         const width = Math.max(1, record.element.offsetWidth);
         const height = Math.max(1, record.element.offsetHeight);
         record.filter.setAttribute('x', (-padding / width).toFixed(4));

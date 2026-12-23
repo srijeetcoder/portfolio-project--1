@@ -3,9 +3,11 @@ import { useAnimationFrame, useReducedMotion } from 'motion/react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { emitScrollFrame, scrollRuntime } from '../lib/scrollRuntime';
+import { usePortfolioReady } from '../lib/bootRuntime';
 
 export function SmoothScroll() {
   const reduced = useReducedMotion();
+  const ready = usePortfolioReady();
   const controller = useRef<Lenis | null>(null);
   useAnimationFrame((_time, delta) => {
     const time = performance.now();
@@ -32,7 +34,11 @@ export function SmoothScroll() {
   });
 
   useEffect(() => {
-    const lenis = reduced ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 1.1, touchMultiplier: 1.4,
+    if (!ready) return;
+    const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+    const lowEnd = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4
+      || (nav.deviceMemory || 8) <= 4 || nav.connection?.saveData;
+    const lenis = reduced || lowEnd ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 1.1, touchMultiplier: 1.4,
       smoothWheel: true, syncTouch: false, anchors: true, autoRaf: false });
     controller.current = lenis;
     scrollRuntime.smooth = Boolean(lenis);
@@ -70,6 +76,6 @@ export function SmoothScroll() {
       delete document.documentElement.dataset.scrollMode;
       document.dispatchEvent(new Event('portfolio:motion-pause'));
     };
-  }, [reduced]);
+  }, [reduced, ready]);
   return null;
 }

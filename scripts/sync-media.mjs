@@ -262,6 +262,12 @@ const manifest = {
   unsupportedFiles,
   warnings,
 };
+// CI/deploy checkouts have no local footage (videos/ is gitignored): keep the
+// committed manifest instead of wiping the live gallery to empty.
+if (!media.length && previous.projects?.length) {
+  console.log('No local footage found; keeping committed media manifest (' + previous.projects.length + ' project(s)).');
+  process.exit(0);
+}
 const serialized = JSON.stringify(manifest, null, 2) + '\n';
 let oldContent = '';
 try {
