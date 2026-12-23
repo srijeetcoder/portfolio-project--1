@@ -8,12 +8,12 @@ export function ReferenceBackdrop({ kind }: { kind: 'hero' | 'closing' }) {
   const host = useRef<HTMLDivElement>(null);
   const shader = useRef<GradientMount | null>(null);
   const reducedMotion = useReducedMotion();
-  // Toggle, not once: dispose the shader when its section scrolls
-  // far away so hero + ribbon + closing contexts never all stay
-  // alive together (memory crash). Hero is in view at load, so the
-  // black wave is still there from the beginning behind the loader.
-  const inView = useInView(host, { margin: kind === 'hero' ? '300px 0px' : '500px 0px' });
-  const shouldMount = inView;
+  // Original 61ec055 behaviour for the hero: mount immediately
+  // (behind the loader) and stay mounted while home is mounted, so
+  // the black wave is there from the beginning and on return home.
+  // Closing still toggles with view to bound live WebGL contexts.
+  const inView = useInView(host, { margin: '700px 0px', once: kind === 'hero' });
+  const shouldMount = kind === 'hero' || inView;
   const reduced = useRef(reducedMotion);
   reduced.current = reducedMotion;
 
